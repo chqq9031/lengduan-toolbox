@@ -1,0 +1,2508 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>冷鍛工具箱 — 多工位冷鍛專用</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --panel2:#f7f9fb; --ink:#1a222c; --muted:#5b6b7c; --line:#d5dde5;
+  --accent:#0f5e8c; --accent2:#e86a17; --good:#177245; --warn:#b42318; --chip:#e6eef5;
+  --radius:14px;
+  color-scheme:light;
+}
+:root[data-font="s"]{font-size:15px}
+:root[data-font="m"]{font-size:16px}
+:root[data-font="l"]{font-size:18px}
+:root[data-font="xl"]{font-size:20px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input,textarea{font:inherit;min-height:44px}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+label{font-size:.86rem;font-weight:700;color:var(--muted);display:block;margin-bottom:6px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+.hero{padding:28px 0 8px}
+.hero h1{font-size:2rem;line-height:1.2;margin:0 0 8px;font-weight:900;letter-spacing:-.02em}
+.hero h1 span{color:var(--accent)}
+.hero p{margin:0;color:var(--muted);max-width:760px}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta-row span{background:var(--chip);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:.84rem;font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+nav.tabs .inner{display:flex;flex-wrap:wrap;gap:8px}
+nav.tabs a{flex:1 1 auto;text-align:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);padding:10px 10px;border-radius:999px;font-weight:800;font-size:.92rem;min-height:44px;display:flex;align-items:center;justify-content:center}
+nav.tabs a:active,nav.tabs a:hover{border-color:var(--accent);color:var(--accent)}
+section{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+section>h2{margin:0 0 4px;font-size:1.35rem;font-weight:900}
+section>.desc{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid2>*,.grid3>*,.card{min-width:0}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}.hero h1{font-size:1.65rem}section{padding:16px}}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 8px;font-size:1.05rem}
+.card p,.card li{font-size:.93rem}
+.formula{background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;font-family:"IBM Plex Mono",monospace;font-size:.88rem;white-space:normal;word-break:break-word;overflow-wrap:anywhere;margin:10px 0;line-height:1.6}
+.result{background:#fff7ed;border:1.5px solid #fdba74;border-radius:12px;padding:14px 16px;margin-top:14px}
+/* 日夜 / 字體大小工具列 */
+.view-toolbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:14px 0 0;flex-wrap:wrap}
+.view-group{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:0 4px 18px rgba(15,35,55,.07)}
+.view-btn{border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:40px;border-radius:999px;padding:7px 13px;font-weight:800;display:inline-flex;align-items:center;gap:7px;line-height:1}
+.view-btn svg{width:19px;height:19px;flex:0 0 auto}
+.view-btn:hover{background:var(--chip)}
+.view-btn:focus-visible,.aa-opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.view-btn .theme-label{font-size:.9rem}
+.aa-wrap{position:relative}
+.aa-btn{font-size:1rem;letter-spacing:-.02em}
+.aa-btn small{font-size:.72rem;font-weight:900}
+.aa-btn .chev{font-size:.72rem;color:var(--muted)}
+.aa-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;min-width:188px;box-shadow:0 14px 34px rgba(15,35,55,.18)}
+.aa-menu p{margin:4px 8px 8px;font-size:.82rem;font-weight:700;color:var(--muted)}
+.aa-opt{width:100%;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:44px;border-radius:10px;padding:9px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font-weight:700}
+.aa-opt:hover{background:var(--panel2)}
+.aa-opt.active{background:var(--chip);color:var(--accent)}
+.aa-opt .sz-s{font-size:.86rem}.aa-opt .sz-m{font-size:1rem}.aa-opt .sz-l{font-size:1.14rem}.aa-opt .sz-xl{font-size:1.28rem}
+.aa-opt .check{color:var(--accent);font-weight:900;visibility:hidden}
+.aa-opt.active .check{visibility:visible}
+@media(max-width:560px){.view-toolbar{justify-content:flex-start}.view-group{flex:1;justify-content:space-between}.aa-menu{right:auto;left:0}}
+.result b{font-size:1.3rem}
+.result .sub{color:var(--muted);font-size:.88rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem;table-layout:auto}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top;word-break:break-word;overflow-wrap:anywhere}
+th{color:var(--muted);font-size:.82rem}
+#tolHexTable,#tolSqTable{table-layout:fixed;font-size:1rem}
+#tolHexTable th,#tolHexTable td,#tolSqTable th,#tolSqTable td{padding:11px 18px;white-space:nowrap}
+#tolHexTable th:nth-child(1),#tolHexTable td:nth-child(1),#tolSqTable th:nth-child(1),#tolSqTable td:nth-child(1){width:28%}
+#tolHexTable th:nth-child(2),#tolHexTable td:nth-child(2),#tolSqTable th:nth-child(2),#tolSqTable td:nth-child(2){width:36%}
+#tolHexTable th:nth-child(3),#tolHexTable td:nth-child(3),#tolSqTable th:nth-child(3),#tolSqTable td:nth-child(3){width:36%}
+@media(max-width:560px){
+#tolHexTable,#tolSqTable{font-size:.95rem}
+#tolHexTable th,#tolHexTable td,#tolSqTable th,#tolSqTable td{padding:10px 8px}
+th,td{padding:8px 6px}
+}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+section{overflow:hidden}
+img,svg{max-width:100%}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;cursor:pointer;background:var(--accent);color:#fff;min-height:44px}
+.btn.secondary{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
+.btn.orange{background:var(--accent2);color:#fff}
+.btn.danger{background:var(--warn);color:#fff}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.shape-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.shape-tabs button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;min-height:44px}
+.shape-tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.fields{grid-template-columns:1fr 1fr}}
+.note{font-size:.86rem;color:var(--muted);background:var(--chip);border-radius:10px;padding:10px 12px;margin-top:12px}
+.warnbox{border-left:4px solid var(--accent2);background:var(--panel2);padding:12px 14px;border-radius:0 10px 10px 0;font-size:.92rem;margin:12px 0}
+ul.tight{margin:6px 0;padding-left:20px} ul.tight li{margin:4px 0}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+@media(max-width:820px){.kpi{grid-template-columns:1fr 1fr}}
+.kpi div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{display:block;font-size:1.05rem}.kpi span{font-size:.84rem;color:var(--muted)}
+.station-row{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--panel2)}
+.record-item{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;background:var(--panel2)}
+.record-item h4{margin:0 0 4px}
+.prob-text{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.hidden{display:none!important}
+footer{color:var(--muted);font-size:.86rem;text-align:center;padding:24px 0 8px}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--panel2)}
+summary{font-weight:800;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.badge{display:inline-block;background:var(--accent);color:#fff;font-size:.75rem;font-weight:800;padding:2px 8px;border-radius:999px;vertical-align:middle;margin-left:6px}
+.badge.o{background:var(--accent2)}
+/* 內容編輯模式 */
+.edit-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;background:var(--panel);border:1.5px dashed var(--accent);border-radius:14px;padding:12px 14px}
+.edit-bar strong{font-size:.95rem}
+.edit-bar .hint{font-size:.86rem;color:var(--muted);flex:1;min-width:200px;line-height:1.5}
+body.editing [contenteditable="true"]{outline:1.5px dashed var(--accent);outline-offset:2px;border-radius:4px;min-height:1.2em;cursor:text;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+body.editing [contenteditable="true"]:focus{outline:2px solid var(--accent2);background:var(--panel)}
+.del-x{border:0;background:var(--warn);color:#fff;width:26px;height:26px;min-height:26px;border-radius:999px;font-size:14px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;margin-left:8px;vertical-align:middle;flex:0 0 auto;padding:0}
+.del-card{position:absolute;top:10px;right:10px;z-index:5}
+body.editing .card,body.editing details,body.editing .station-row{position:relative}
+.row-del-cell{width:44px;text-align:center!important}
+.edit-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip-btn{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;min-height:40px}
+.chip-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* 調機記錄登入區 */
+.auth-panel{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.auth-panel h3{margin:0 0 6px;font-size:1.05rem}
+.auth-panel p{margin:0 0 12px;font-size:.93rem;color:var(--muted)}
+.auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}
+@media(max-width:560px){.auth-fields{grid-template-columns:1fr}}
+.auth-msg{font-size:.92rem;font-weight:700;margin:12px 0 0!important;color:var(--ink)!important}
+.auth-msg.error{color:var(--warn)!important}
+.auth-msg.ok{color:var(--good)!important}
+.auth-loggedin{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.auth-loggedin p{margin:0;color:var(--ink)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+/* 內容修改雲端保存狀態 */
+#registerBtn{padding:15px 30px;font-size:1.08rem;border-radius:12px}
+#loginBtn{padding:10px 18px;font-size:.95rem}
+.content-status{font-size:.9rem;font-weight:700;color:var(--muted);flex:1 1 100%;line-height:1.5}
+.content-status.ok{color:var(--good)}
+.content-status.error{color:var(--warn)}
+[data-ck-deleted="1"]{display:none!important}
+/* 編輯前登入視窗（未登入點「編輯全部內容」時跳出） */
+.edit-auth-overlay{position:fixed;inset:0;z-index:100;background:rgba(10,20,32,.55);display:flex;align-items:center;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.edit-auth-overlay.hidden{display:none!important}
+.edit-auth-card{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;width:100%;max-width:440px;max-height:calc(100dvh - 32px);overflow-y:auto;box-shadow:0 22px 55px rgba(10,20,32,.35)}
+.edit-auth-card h3{margin:0 0 6px;font-size:1.2rem;font-weight:900}
+.edit-auth-card p{margin:0 0 14px;color:var(--muted);font-size:.93rem;line-height:1.6}
+.edit-auth-card .auth-fields{max-width:none}
+.edit-auth-card .btn-row{flex-direction:column;align-items:stretch}
+.edit-auth-card .btn{width:100%}
+#editAuthRegisterBtn{padding:15px 30px;font-size:1.08rem;border-radius:12px}
+.edit-auth-msg{font-size:.92rem;font-weight:700;margin:12px 0 0!important;color:var(--ink)!important}
+.edit-auth-msg.error{color:var(--warn)!important}
+.edit-auth-msg.ok{color:var(--good)!important}
+body.modal-open{overflow:hidden}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="view-toolbar" aria-label="顯示設定">
+  <div class="view-group">
+    <div class="aa-wrap">
+      <button type="button" class="view-btn aa-btn" id="aaToggle" aria-haspopup="true" aria-expanded="false" aria-controls="aaMenu" title="調整字體大小"><span>Aa</span><small id="aaCurrent">標準</small><span class="chev" aria-hidden="true">▾</span></button>
+      <div class="aa-menu" id="aaMenu" role="menu" aria-label="字體大小" hidden>
+        <p>字體大小</p>
+        <button type="button" class="aa-opt" data-font-size="s" role="menuitemradio" aria-checked="false"><span class="sz-s">Aa 小</span><span class="check" aria-hidden="true">✓</span></button>
+        <button type="button" class="aa-opt active" data-font-size="m" role="menuitemradio" aria-checked="true"><span class="sz-m">Aa 標準</span><span class="check" aria-hidden="true">✓</span></button>
+        <button type="button" class="aa-opt" data-font-size="l" role="menuitemradio" aria-checked="false"><span class="sz-l">Aa 大</span><span class="check" aria-hidden="true">✓</span></button>
+        <button type="button" class="aa-opt" data-font-size="xl" role="menuitemradio" aria-checked="false"><span class="sz-xl">Aa 特大</span><span class="check" aria-hidden="true">✓</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="edit-bar" id="editBar">
+  <button type="button" class="btn" id="toggleEditBtn">🔒 編輯全部內容（需先登入）</button>
+  <span class="hint" id="editHint">點上面按鈕進入編輯模式：所有標題、說明、表格數值、清單項目都能直接點下去改，旁邊的 ✕ 可以刪除那一列／那一項／整張卡。<b>僅管理者可修改：未登入時會先跳出登入視窗，任何人都可以註冊登入閱讀，管理者登入後自動進入編輯模式，其他帳號登入後為閱讀模式</b>；管理者已登入（登入一次保持登入）則直接進入，不用再輸入密碼。管理者的修改與刪除會自動保存到雲端，所有人打開都看得到。調機記錄在第 7 區、問題重點記錄欄在第 8 區，都不用登入、任何人都可以編輯，每筆都有「編輯」和「刪除」。</span>
+  <button type="button" class="btn secondary hidden" id="finishEditBtn">✓ 完成編輯</button>
+  <button type="button" class="btn secondary hidden" id="exportEditBtn">⬇ 下載編輯後文字備份</button>
+  <button type="button" class="btn secondary" id="restoreDefaultBtn">↩ 恢復預設內容</button>
+  <span class="content-status" id="contentSaveStatus" role="status" aria-live="polite">👀 管理者保存的內容所有人都能看（唯讀）；僅管理者可修改。點「編輯全部內容」登入，管理者登入後自動進入編輯模式。</span>
+</div>
+<div class="edit-auth-overlay hidden" id="editAuthModal">
+  <div class="edit-auth-card" role="dialog" aria-modal="true" aria-labelledby="editAuthTitle">
+    <h3 id="editAuthTitle">🔒 請先登入再編輯</h3>
+    <p>編輯全部內容<b style="color:var(--ink)">僅管理者可修改</b>。任何人都可以註冊登入閱讀：管理者登入後會自動進入編輯模式，修改自動保存到雲端；其他帳號登入後為閱讀模式，不能修改。<b style="color:var(--ink)">第一次使用請先註冊，註冊不用驗證信，密碼至少 6 碼。</b>登入一次後這台裝置會保持登入，之後不用再輸入密碼。（調機記錄與問題重點記錄欄不用登入，任何人都可以編輯。）</p>
+    <form id="editAuthForm" novalidate>
+      <div class="auth-fields">
+        <div><label for="editAuthEmail">電子信箱</label><input type="email" id="editAuthEmail" autocomplete="email" placeholder="例：you@example.com"></div>
+        <div><label for="editAuthPassword">密碼（至少 6 碼）</label><input type="password" id="editAuthPassword" autocomplete="current-password" placeholder="請輸入密碼"></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn orange" id="editAuthRegisterBtn">第一次使用？註冊新帳號</button>
+        <button type="submit" class="btn secondary" id="editAuthLoginBtn">已有帳號登入</button>
+        <button type="button" class="btn secondary" id="editAuthCancelBtn">取消</button>
+      </div>
+    </form>
+    <p class="edit-auth-msg hidden" id="editAuthMsg" role="status" aria-live="polite"></p>
+  </div>
+</div>
+<header class="hero">
+  <h1>冷鍛工具箱 <span>多工位專用</span></h1>
+  <p>給多工位冷鍛機現場用的多功能工具箱：算重量、算壓力、看變形比例、對圖紙、查模具重點，再把每一台、每一支產品的調機重點記下來，下次換模直接叫出來對照。</p>
+  <div class="meta-row"><span>✦ 6 種截面重量計算</span><span>✦ 鍛造壓力 / 剪斷力</span><span>✦ 斷面縮減率・擠壓比</span><span>✦ 圖紙判讀</span><span>✦ DIN 公差表</span><span>✦ 模具設計重點</span><span>✦ 調機記錄</span></div>
+</header>
+
+<nav class="tabs" aria-label="工具箱導覽"><div class="inner">
+  <a href="#weight">重量計算</a><a href="#pressure">壓力計算</a><a href="#ratio">變形比例</a><a href="#drawing">圖紙判讀</a><a href="#tolerance">DIN 公差表</a><a href="#die">模具設計</a><a href="#setup">調機記錄</a><a href="#problem">問題重點記錄</a>
+</div></nav>
+
+<!-- ============ 重量計算 ============ -->
+<section id="weight">
+  <h2>1 · 金屬重量計算</h2>
+  <p class="desc">選截面形狀，輸入尺寸（mm）即時算截面積、體積與重量。密度預設 <b>7.8 g/cm³</b>（依你之前定的規格），可改；尺寸空白時以 1 mm 計算。</p>
+
+  <div class="fields" style="max-width:520px;margin-bottom:16px">
+    <div><label for="density">材料密度 ρ（g/cm³）</label><input id="density" type="number" step="0.01" value="7.8" inputmode="decimal"></div>
+    <div><label for="matPreset">常用材料帶入</label><select id="matPreset"><option value="">— 自訂 —</option><option value="7.8" selected>碳鋼 / 線材（7.8）</option><option value="7.85">碳鋼標準（7.85）</option><option value="7.93">不鏽鋼 SUS304（7.93）</option><option value="7.90">不鏽鋼 SUS316（7.90）</option><option value="2.70">鋁（2.70）</option><option value="8.96">紅銅（8.96）</option><option value="8.50">黃銅（8.50）</option><option value="7.20">鑄鐵（7.20）</option><option value="14.50">鎢鋼 / 碳化鎢（14.50）</option><option value="4.43">鈦合金 Ti-6Al-4V（4.43）</option></select></div>
+  </div>
+
+  <div class="shape-tabs" role="tablist" aria-label="截面形狀">
+    <button class="active" data-shape="round">● 圓棒</button>
+    <button data-shape="hex">⬡ 六角</button>
+    <button data-shape="square">■ 四角</button>
+    <button data-shape="flat">⬭ 圓扁</button>
+    <button data-shape="cone">◭ 錐形</button>
+    <button data-shape="tube">◎ 圓管</button>
+  </div>
+
+  <!-- 圓棒 -->
+  <div class="shape-panel" id="p-round">
+    <div class="formula">A = π × D² ÷ 4　|　V = A × L　|　W = V × ρ</div>
+    <div class="fields">
+      <div><label>直徑 D（mm）</label><input type="number" class="w-in" data-k="D" value="12" step="0.1" inputmode="decimal"></div>
+      <div><label>長度 L（mm）</label><input type="number" class="w-in" data-k="L" value="100" step="0.1" inputmode="decimal"></div>
+    </div>
+  </div>
+  <!-- 六角 -->
+  <div class="shape-panel hidden" id="p-hex">
+    <div class="formula">A = (√3 ÷ 2) × 對邊² ≈ 0.8660 × S²　|　對角與對邊都填時，取截面較大者</div>
+    <div class="fields">
+      <div><label>對邊 S（mm）— 主要尺寸</label><input type="number" class="w-in" data-k="S" value="17" step="0.1" inputmode="decimal"></div>
+      <div><label>對角 E（mm）— 選填</label><input type="number" class="w-in" data-k="E" placeholder="可不填" step="0.1" inputmode="decimal"></div>
+      <div><label>長度 L（mm）</label><input type="number" class="w-in" data-k="L" value="100" step="0.1" inputmode="decimal"></div>
+    </div>
+    <p class="note">六角對邊與對角關係：E = S ÷ 0.8660，S = E × 0.8660。圖紙標對角時先換算再核對。</p>
+  </div>
+  <!-- 四角 -->
+  <div class="shape-panel hidden" id="p-square">
+    <div class="formula">A = 對邊²　|　由對角算：A = 對角² ÷ 2　|　兩者都填時取較大截面</div>
+    <div class="fields">
+      <div><label>對邊 S（mm）— 主要尺寸</label><input type="number" class="w-in" data-k="S" value="12" step="0.1" inputmode="decimal"></div>
+      <div><label>對角 E（mm）— 選填</label><input type="number" class="w-in" data-k="E" placeholder="可不填" step="0.1" inputmode="decimal"></div>
+      <div><label>長度 L（mm）</label><input type="number" class="w-in" data-k="L" value="100" step="0.1" inputmode="decimal"></div>
+    </div>
+  </div>
+  <!-- 圓扁 -->
+  <div class="shape-panel hidden" id="p-flat">
+    <div class="formula">圓扁 = 圓面積 − 2 × 弓形面積　|　條件：扁對邊 F ≤ 圓外徑 D</div>
+    <div class="fields">
+      <div><label>圓外徑 D（mm）</label><input type="number" class="w-in" data-k="D" value="16" step="0.1" inputmode="decimal"></div>
+      <div><label>扁對邊 F（mm）</label><input type="number" class="w-in" data-k="F" value="10" step="0.1" inputmode="decimal"></div>
+      <div><label>長度 L（mm）</label><input type="number" class="w-in" data-k="L" value="100" step="0.1" inputmode="decimal"></div>
+    </div>
+    <p class="note" id="flatWarn">扁對邊必須 ≤ 圓外徑，超過會自動提醒。</p>
+  </div>
+  <!-- 錐形 -->
+  <div class="shape-panel hidden" id="p-cone">
+    <div class="formula">V = π × L ÷ 12 × (D₁² + D₁D₂ + D₂²)　|　tan(錐角/2) = (D₁ − D₂) ÷ (2L) — 四個值填任意三個，自動解第四個</div>
+    <div class="fields">
+      <div><label>大頭 D₁（mm）</label><input type="number" class="w-in" data-k="D1" value="16" step="0.1" inputmode="decimal"></div>
+      <div><label>小頭 D₂（mm）</label><input type="number" class="w-in" data-k="D2" value="10" step="0.1" inputmode="decimal"></div>
+      <div><label>長度 L（mm）</label><input type="number" class="w-in" data-k="L" value="30" step="0.1" inputmode="decimal"></div>
+      <div><label>錐角 θ（°，全角）— 可留空自動算</label><input type="number" class="w-in" data-k="ANG" placeholder="留空＝由尺寸算" step="0.01" inputmode="decimal"></div>
+    </div>
+    <p class="note">用法：想求錐角就把錐角留空；想由錐角反推小頭，就清空小頭、填上錐角，其餘三格填好即可。</p>
+  </div>
+  <!-- 圓管 -->
+  <div class="shape-panel hidden" id="p-tube">
+    <div class="formula">A = π ÷ 4 × (外徑² − 內徑²)　|　肉厚 t = (外徑 − 內徑) ÷ 2</div>
+    <div class="fields">
+      <div><label>外徑 OD（mm）</label><input type="number" class="w-in" data-k="OD" value="20" step="0.1" inputmode="decimal"></div>
+      <div><label>內徑 ID（mm）</label><input type="number" class="w-in" data-k="ID" value="14" step="0.1" inputmode="decimal"></div>
+      <div><label>長度 L（mm）</label><input type="number" class="w-in" data-k="L" value="100" step="0.1" inputmode="decimal"></div>
+    </div>
+  </div>
+
+  <div class="result" id="weightResult" aria-live="polite"></div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>線材：重量 ⇄ 長度</h3>
+      <div class="fields">
+        <div><label>線徑 d（mm）</label><input type="number" id="wireD" value="8" step="0.1" inputmode="decimal"></div>
+        <div><label>已知重量（kg）</label><input type="number" id="wireKg" value="500" step="1" inputmode="decimal"></div>
+      </div>
+      <div class="result" id="wireResult"></div>
+      <p class="note">每米重量 = π/4 × d² × ρ ÷ 1000（kg/m）。下料估算、一盤線能打幾支都先過這裡。</p>
+    </div>
+    <div class="card"><h3>單支用料長度估算</h3>
+      <div class="fields">
+        <div><label>成品單重（g）</label><input type="number" id="pcW" value="25" step="0.1" inputmode="decimal"></div>
+        <div><label>線徑 d（mm）</label><input type="number" id="pcD" value="8" step="0.1" inputmode="decimal"></div>
+        <div><label>剪斷 / 夾持損耗（mm）</label><input type="number" id="pcLoss" value="3" step="0.5" inputmode="decimal"></div>
+      </div>
+      <div class="result" id="pcResult"></div>
+      <p class="note">送料長度 ≈ 成品體積 ÷ 線材截面積 ＋ 損耗。實際以試打秤重回推最準。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 壓力計算 ============ -->
+<section id="pressure">
+  <h2>2 · 鍛造壓力與剪斷力計算</h2>
+  <p class="desc">選機台噸數前先估力。冷鍛實際力受潤滑、圓角、變形量影響很大，下面的係數就是留給現場經驗調整的。</p>
+  <div class="grid2">
+    <div class="card"><h3>剪斷力（切斷工位）</h3>
+      <div class="formula">P = A × τ　，　τ ≈ K × 抗拉強度 σb</div>
+      <div class="fields">
+        <div><label>線徑 d（mm）</label><input type="number" id="cutD" value="10" step="0.1" inputmode="decimal"></div>
+        <div><label>抗拉強度 σb（MPa）</label><input type="number" id="cutUTS" value="550" step="10" inputmode="decimal"></div>
+        <div><label>剪斷係數 K（一般 0.6–0.8）</label><input type="number" id="cutK" value="0.7" step="0.05" inputmode="decimal"></div>
+      </div>
+      <div class="result" id="cutResult"></div>
+    </div>
+    <div class="card"><h3>鍛造壓力（鐓鍛 / 擠壓估算）</h3>
+      <div class="formula">P = σf × A投影 × K模具</div>
+      <div class="fields">
+        <div><label>成形後最大直徑 D（mm）</label><input type="number" id="fgD" value="20" step="0.1" inputmode="decimal"></div>
+        <div><label>流動應力 σf（MPa）</label><input type="number" id="fgS" value="750" step="10" inputmode="decimal"></div>
+        <div><label>模具係數 K</label><select id="fgK"><option value="1.3">1.3 — 簡單鐓頭、潤滑良好</option><option value="1.8" selected>1.8 — 一般多工位成形</option><option value="2.5">2.5 — 複雜形狀 / 反擠壓</option><option value="3.2">3.2 — 深孔、薄壁、高縮減</option></select></div>
+      </div>
+      <div class="result" id="fgResult"></div>
+      <p class="note">流動應力參考：退火中碳鋼約 600–800 MPa，加工硬化後可達 900 MPa 以上；不鏽鋼再高 1.3–1.5 倍。估算後建議保留 20–30% 噸數餘裕。</p>
+    </div>
+  </div>
+  <div class="kpi">
+    <div><b>1 tonf</b><span>= 9.80665 kN ≈ 9.81 kN</span></div>
+    <div><b>1 kN</b><span>= 101.97 kgf ≈ 0.102 tonf</span></div>
+    <div><b>1 MPa</b><span>= 1 N/mm² = 10.2 kgf/cm²</span></div>
+    <div><b>安全餘裕</b><span>連續生產建議用估算力的 1.2–1.3 倍選噸數</span></div>
+  </div>
+  <div class="warnbox"><b>現場判斷：</b>力突然變大先查三件事 — ①潤滑（磷酸鹽皮膜 / 油量）②線材硬度是否換批 ③模具圓角磨損或裂紋。不要只加噸數硬打。</div>
+</section>
+
+<!-- ============ 變形比例 ============ -->
+<section id="ratio">
+  <h2>3 · 變形比例 — 縮減率・擠壓比・鐓鍛比</h2>
+  <p class="desc">多工位分配變形量就靠這幾個比例。單站縮太多會裂、會折疊；縮太少工位浪費、成本高。</p>
+  <div class="grid2">
+    <div class="card"><h3>斷面縮減率 / 擠壓比 / 真應變</h3>
+      <div class="formula">RA = (A₀−A₁)/A₀ ×100%　|　擠壓比 λ = A₀/A₁　|　真應變 ε = ln(A₀/A₁)</div>
+      <div class="fields">
+        <div><label>變形前直徑 d₀（mm）</label><input type="number" id="raD0" value="10" step="0.1" inputmode="decimal"></div>
+        <div><label>變形後直徑 d₁（mm）</label><input type="number" id="raD1" value="7" step="0.1" inputmode="decimal"></div>
+      </div>
+      <div class="result" id="raResult"></div>
+    </div>
+    <div class="card"><h3>鐓鍛比與高度壓縮率</h3>
+      <div class="formula">鐓鍛比 = 自由長度 L ÷ 線徑 d　|　壓縮率 = (h₀−h₁)/h₀ ×100%</div>
+      <div class="fields">
+        <div><label>送料 / 自由長度 L（mm）</label><input type="number" id="upL" value="28" step="0.1" inputmode="decimal"></div>
+        <div><label>線徑 d（mm）</label><input type="number" id="upD" value="10" step="0.1" inputmode="decimal"></div>
+        <div><label>鐓後高度 h₁（mm）</label><input type="number" id="upH1" value="12" step="0.1" inputmode="decimal"></div>
+      </div>
+      <div class="result" id="upResult"></div>
+    </div>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>比例</th><th>建議範圍（碳鋼線材）</th><th>超過時常見問題</th></tr>
+    <tr><td><b>單站斷面縮減率 RA</b></td><td>正擠壓 30–45%，精整 5–15%</td><td>表面裂、中心破裂（chevron crack）、模具壽命驟降</td></tr>
+    <tr><td><b>總縮減率（多站合計）</b></td><td>60–75%，分站遞減分配</td><td>加工硬化過高、後站成形力暴增</td></tr>
+    <tr><td><b>鐓鍛比 L/D</b></td><td>一次鐓鍛 ≤ 2.3；2.3–4.5 需預成形（聚料）；&gt; 4.5 分多次聚料</td><td>彎曲、折疊、偏心、頭部歪斜</td></tr>
+    <tr><td><b>擠壓比 λ</b></td><td>一般 1.5–3.0</td><td>沖頭負荷過大、斷沖</td></tr>
+    <tr><td><b>頭部鐓鍛率</b></td><td>頭徑 / 線徑 約 1.5–2.0 倍常見</td><td>頭下圓角裂、充填不足</td></tr>
+  </table></div>
+  <p class="note">分配原則：第一站先聚料整形、縮減不要最重；中間站做主要變形；最後一站精整定尺寸，縮減最小，顧表面與公差。</p>
+</section>
+
+<!-- ============ 圖紙判讀 ============ -->
+<section id="drawing">
+  <h2>4 · 圖紙判讀（認識圖紙）</h2>
+  <p class="desc">接單與調機前先把圖看懂：尺寸管什麼、公差給多少、哪裡是功能面。下面是冷鍛圖最常出現的標註速查。</p>
+  <div class="grid2">
+    <div class="card"><h3>看圖順序（現場版）</h3>
+      <ul class="tight">
+        <li><b>標題欄：</b>料號、材質、硬度、表面處理、比例、版本 — 版本沒對，整批白做。</li>
+        <li><b>外形主尺寸：</b>頭徑、頭高、桿徑、總長先抓，這決定線徑與送料長度。</li>
+        <li><b>功能尺寸：</b>有公差框、配合符號（如 ⌀10 h7）的就是重點管制尺寸。</li>
+        <li><b>螺紋標註：</b>M8×1.25 — M 是公制螺紋、8 是外徑、1.25 是牙距；6g / 6H 是公差等級。</li>
+        <li><b>頭下圓角 R、倒角 C：</b>冷鍛裂不裂常看這裡，R 太小要先提出。</li>
+        <li><b>備註欄：</b>去毛邊、無裂紋、磁粉探傷、鹽霧試驗等要求都在這裡。</li>
+      </ul>
+    </div>
+    <div class="card"><h3>攻牙底孔速算</h3>
+      <div class="formula">底孔徑 ≈ 螺紋外徑 − 牙距（公制粗牙）</div>
+      <div class="fields">
+        <div><label>螺紋規格 M（mm）</label><input type="number" id="tapD" value="8" step="0.5" inputmode="decimal"></div>
+        <div><label>牙距 Pitch（mm）</label><input type="number" id="tapP" value="1.25" step="0.05" inputmode="decimal"></div>
+      </div>
+      <div class="result" id="tapResult"></div>
+      <p class="note">常用粗牙：M5×0.8、M6×1.0、M8×1.25、M10×1.5、M12×1.75、M16×2.0、M20×2.5。</p>
+    </div>
+  </div>
+  <div class="table-wrap" style="margin-top:14px"><table>
+    <tr><th>符號</th><th>意思</th><th>冷鍛現場注意</th></tr>
+    <tr><td class="mono">⌀</td><td>直徑</td><td>桿徑、頭徑、孔徑</td></tr>
+    <tr><td class="mono">R / C</td><td>圓角半徑 / 45°倒角</td><td>R 決定模具圓角與裂紋風險</td></tr>
+    <tr><td class="mono">Ra 3.2 / 6.3</td><td>表面粗糙度（μm）</td><td>數字越小越光滑，精整站與模具拋光要配合</td></tr>
+    <tr><td class="mono">⌖ / ◎ / ⊥</td><td>位置度 / 同軸度 / 垂直度</td><td>多工位同心靠夾持與模具對心，調機重點</td></tr>
+    <tr><td class="mono">HRC 38–44</td><td>洛氏硬度範圍</td><td>調質後硬度，影響後續滾牙與強度</td></tr>
+    <tr><td class="mono">8.8 / 10.9 / 12.9</td><td>螺栓強度等級</td><td>8.8 = 抗拉 800 MPa、降伏比 0.8；決定材料與熱處理</td></tr>
+    <tr><td class="mono">±0.05 / +0.10⁄0</td><td>尺寸公差</td><td>沒標公差的尺寸看圖框一般公差（如 ISO 2768-m）</td></tr>
+  </table></div>
+  <details><summary>強度等級怎麼讀？（8.8 / 10.9 / 12.9）</summary>
+    <p>第一個數字 ×100 = 抗拉強度（MPa）：8.8 → 800 MPa、10.9 → 1000 MPa、12.9 → 1200 MPa。第二個數字 ÷10 = 降伏比：8.8 的降伏強度 = 800 × 0.8 = 640 MPa。等級越高，材料與成形難度、模具負荷都跟著上升。</p>
+  </details>
+  <details><summary>一般公差沒標怎麼辦？</summary>
+    <p>先看標題欄有沒有寫 ISO 2768-mK 或公司一般公差表。沒有就不要自己猜功能尺寸，照圖上最接近的同類尺寸公差先做，送樣確認後再定案，並把結果記到調機記錄裡。</p>
+  </details>
+</section>
+
+<!-- ============ DIN 公差：內六角孔與英制方孔 ============ -->
+<section id="tolerance">
+  <h2>5 · DIN 公差標準 — 內六角孔與英制方孔</h2>
+  <p class="desc">現場查孔最常用的一區。依據 <b>DIN EN ISO 4759-1</b>（緊固件公差）、<b>DIN EN ISO 4762 / DIN 6912</b>（內六角孔形）與 <b>DIN ISO 691</b>（扳手開口）整理。<b>表 A 內六角孔改以 M8–M32 標示，只顯示 min 與 max</b>（M8、M9 … M32 每個整數都有，min／max 數值不變），其餘欄位不顯示，合格判定只看實測值有沒有落在 min–max 之內：小於 min 扳手進不去、大於 max 咬合不足易滑角。<b>表 B 方孔只需要英制、不需要公制</b>，只放 <b>1/4、3/8、1/2、3/4</b> 四種英制方孔（套筒驅動方孔），只顯示 min 與 max（單位 mm），合格判定同樣只看實測值是否落在 min–max 之內。表 A-2 公制⇄英制對照、表 C 一般公差、表 D 圓孔公差維持原樣。其中 M9、M11、M13、M15、M16、M18、M20、M21、M23、M25、M26、M28、M29、M30、M31 為非標準跳號的特殊尺寸，min／max 依同一尺寸帶推定，正式量產以圖面／客戶規格為準。</p>
+  <p class="note" style="margin:0 0 14px"><b>想改這些表？</b>點頁面最上方的「編輯全部內容」<b>（僅管理者可修改：未登入會先跳出登入視窗，任何人可註冊登入閱讀，管理者登入後自動進入編輯模式、其他帳號為閱讀模式；管理者保持登入狀態則直接進入）</b>：表 A 的 M8–M32 <b>每一列的 min／max 都能改、每一列右邊的 ✕ 都能刪、表下方能新增列</b>（新增後把尺寸改成如 M33、min／max 改成數字）；表 B 英制方孔四列（1/4、3/8、1/2、3/4）的 min／max 同樣能改、每一列能刪、表下方能新增列（新增後尺寸填如 5/8、min／max 改成數字）；表 A-2、C、D 同樣每一格能改、能刪列、能新增列。上方的「快速查閱」「實測判定」和下方的換算工具會<b>即時讀取表 A／表 B 目前的數值</b> — 新增的尺寸會出現在查詢選單、刪掉的尺寸會消失、改過的 min／max 會影響合格判定。管理者登入後修改與刪除就會自動保存到雲端，所有人（不論登入與否）打開都看得到管理者保存的內容；其他帳號登入只能閱讀，不能修改。想全部還原，用編輯工具列的「↩ 恢復預設內容」，表 A 會回到 M8–M32 預設 min／max、表 B 會回到英制方孔 1/4、3/8、1/2、3/4 四列預設 min／max，查詢與判定一併還原。</p>
+
+  <div class="grid2">
+    <div class="card"><h3>快速查閱 — 選規格直接看合格範圍</h3>
+      <div class="fields">
+        <div><label for="tolHexSel">內六角孔 — 尺寸（M8–M32，只看 min / max）</label><select id="tolHexSel">
+          <option value="8" selected>M8</option><option value="9">M9</option><option value="10">M10</option><option value="11">M11</option><option value="12">M12</option><option value="13">M13</option><option value="14">M14</option><option value="15">M15</option><option value="16">M16</option><option value="17">M17</option><option value="18">M18</option><option value="19">M19</option><option value="20">M20</option><option value="21">M21</option><option value="22">M22</option><option value="23">M23</option><option value="24">M24</option><option value="25">M25</option><option value="26">M26</option><option value="27">M27</option><option value="28">M28</option><option value="29">M29</option><option value="30">M30</option><option value="31">M31</option><option value="32">M32</option>
+        </select></div>
+        <div><label for="tolSqSel">英制方孔 — 尺寸（只看 min / max，mm）</label><select id="tolSqSel">
+          <option value="1/4">1/4″</option><option value="3/8">3/8″</option><option value="1/2" selected>1/2″</option><option value="3/4">3/4″</option>
+        </select></div>
+      </div>
+      <div class="result" id="tolHexResult" aria-live="polite"></div>
+      <div class="result" id="tolSqResult" aria-live="polite"></div>
+      <p class="note">量法：內六角孔量互相平行的兩面（對邊），三組對邊取最小值，跟該尺寸的 min／max 比就好，不再看其他欄位。英制方孔（表 B）量兩組對邊取最小值，一樣只跟 min／max 比。</p>
+    </div>
+    <div class="card"><h3>實測判定 — 量到多少算合格？</h3>
+      <div class="formula">合格條件：min ≤ 實測值 ≤ max（內六角與英制方孔都只看 min / max）</div>
+      <div class="fields">
+        <div><label for="tolCheckType">孔型</label><select id="tolCheckType"><option value="hex">內六角孔</option><option value="square">英制方孔</option></select></div>
+        <div id="tolCheckNomWrap"><label for="tolCheckNom">標稱尺寸（mm）— 內六角 M8 填 8</label><input type="number" id="tolCheckNom" value="8" step="0.5" inputmode="decimal"></div>
+        <div id="tolCheckSqWrap" class="hidden"><label for="tolCheckSqSel">英制方孔尺寸</label><select id="tolCheckSqSel"><option value="1/4">1/4″</option><option value="3/8">3/8″</option><option value="1/2" selected>1/2″</option><option value="3/4">3/4″</option></select></div>
+        <div><label for="tolCheckMeas">實測對邊（mm）</label><input type="number" id="tolCheckMeas" value="8.06" step="0.01" inputmode="decimal"></div>
+      </div>
+      <div class="result" id="tolCheckResult" aria-live="polite"></div>
+      <div class="warnbox" style="margin-bottom:0"><b>冷鍛沖頭補正：</b>內孔是沖頭擠出來的，脫模後材料會彈回（回彈約 0.01–0.03 mm，視材質與縮減率）。沖頭對邊要做在 <b>min–max 的中上段</b>（約 min ＋（max−min）的 60–80%），沖頭磨損到接近 min 就換／研磨，不要等到孔小於 min 才處理 — 那時整批都要挑。內六角與英制方孔判定都只用 min／max。</div>
+    </div>
+  </div>
+
+  <h3 style="margin:20px 0 8px">表 A · 內六角孔 — M8–M32（只顯示 min / max） <span class="badge">單位：mm</span></h3>
+  <p class="note" style="margin:0 0 10px">M8–M32 已逐一列出每個整數：M8、M9、M10、M11、M12、M13、M14、M15、M16、M17、M18、M19、M20、M21、M22、M23、M24、M25、M26、M27、M28、M29、M30、M31、M32。<b>本表只保留尺寸、min、max 三欄，其餘欄位不顯示</b>；min／max 數值維持不變，合格判定只看實測值是否落在 min–max 之內。非標準跳號尺寸的 min／max 依同一尺寸帶推定，做沖頭與估價時可用，正式判定仍以圖面為準。編輯模式下每列 min／max 可改、可刪列、可新增列（新增後尺寸填如 M33）。</p>
+  <div class="table-wrap"><table id="tolHexTable">
+    <tr><th>尺寸</th><th>min</th><th>max</th></tr>
+    <tr><td><b>M8</b></td><td class="mono">8.025</td><td class="mono">8.115</td></tr>
+    <tr><td><b>M9</b></td><td class="mono">9.025</td><td class="mono">9.115</td></tr>
+    <tr><td><b>M10</b></td><td class="mono">10.025</td><td class="mono">10.115</td></tr>
+    <tr><td><b>M11</b></td><td class="mono">11.032</td><td class="mono">11.175</td></tr>
+    <tr><td><b>M12</b></td><td class="mono">12.032</td><td class="mono">12.175</td></tr>
+    <tr><td><b>M13</b></td><td class="mono">13.032</td><td class="mono">13.175</td></tr>
+    <tr><td><b>M14</b></td><td class="mono">14.032</td><td class="mono">14.175</td></tr>
+    <tr><td><b>M15</b></td><td class="mono">15.050</td><td class="mono">15.230</td></tr>
+    <tr><td><b>M16</b></td><td class="mono">16.050</td><td class="mono">16.230</td></tr>
+    <tr><td><b>M17</b></td><td class="mono">17.050</td><td class="mono">17.230</td></tr>
+    <tr><td><b>M18</b></td><td class="mono">18.050</td><td class="mono">18.230</td></tr>
+    <tr><td><b>M19</b></td><td class="mono">19.065</td><td class="mono">19.275</td></tr>
+    <tr><td><b>M20</b></td><td class="mono">20.065</td><td class="mono">20.275</td></tr>
+    <tr><td><b>M21</b></td><td class="mono">21.065</td><td class="mono">21.275</td></tr>
+    <tr><td><b>M22</b></td><td class="mono">22.065</td><td class="mono">22.275</td></tr>
+    <tr><td><b>M23</b></td><td class="mono">23.065</td><td class="mono">23.275</td></tr>
+    <tr><td><b>M24</b></td><td class="mono">24.065</td><td class="mono">24.275</td></tr>
+    <tr><td><b>M25</b></td><td class="mono">25.065</td><td class="mono">25.305</td></tr>
+    <tr><td><b>M26</b></td><td class="mono">26.065</td><td class="mono">26.305</td></tr>
+    <tr><td><b>M27</b></td><td class="mono">27.065</td><td class="mono">27.305</td></tr>
+    <tr><td><b>M28</b></td><td class="mono">28.080</td><td class="mono">28.330</td></tr>
+    <tr><td><b>M29</b></td><td class="mono">29.080</td><td class="mono">29.330</td></tr>
+    <tr><td><b>M30</b></td><td class="mono">30.080</td><td class="mono">30.330</td></tr>
+    <tr><td><b>M31</b></td><td class="mono">31.080</td><td class="mono">31.330</td></tr>
+    <tr><td><b>M32</b></td><td class="mono">32.080</td><td class="mono">32.330</td></tr>
+  </table></div>
+  <p class="note">讀表例：M8 量到 8.025–8.115 都合格；量到 8.01 小於 min（扳手會緊／進不去），量到 8.13 大於 max（咬合不足、易滑角）。M20 的合格範圍是 20.065–20.275；M32 為本表最大，合格 32.080–32.330。</p>
+
+  <h3 style="margin:20px 0 8px">表 A-2 · 內六角孔 公制 ⇄ 英制對照表 — M8–M32 <span class="badge">1 inch = 25.4 mm</span></h3>
+  <p class="note" style="margin:0 0 10px">換算公式：inch ＝ mm ÷ 25.4；mm ＝ inch × 25.4。「最接近分數」是把小數英吋換成最接近的 1/64″ 分數，方便對照英制六角扳手與圖面；「差值」＝ 分數英吋換回 mm 後 − 公制尺寸，正值代表英制較大、負值代表英制較小。<b>差值超過約 0.05 mm 就不要互換代用</b> — 英制扳手較小會搖晃滑角，較大根本進不去；只有 M25（≈63/64″，差 +0.003）、M27（≈1-1/16″，差 −0.012）、M23（≈29/32″，差 +0.019）特別接近，但量產鎖付仍建議用正確制式的扳手。<b>表 A-2 是可編輯的對照表，不會自動跟著表 A 變動</b> — 改了表 A 的尺寸後，請同步改這裡，或用下方「公制 ⇄ 英制換算與英制扳手反查」工具，它會依目前表 A 的尺寸與 min／max 即時計算。</p>
+  <div class="grid2">
+    <div class="table-wrap"><table id="tolConvTable1">
+    <tr><th>公制尺寸（mm）</th><th>英吋（小數）</th><th>最接近分數</th><th>換回 mm</th><th>差值（mm）</th></tr>
+    <tr><td><b>8</b></td><td class="mono">0.3150″</td><td class="mono">5/16″</td><td class="mono">7.938</td><td class="mono">−0.063</td></tr>
+    <tr><td><b>9</b></td><td class="mono">0.3543″</td><td class="mono">23/64″</td><td class="mono">9.128</td><td class="mono">+0.128</td></tr>
+    <tr><td><b>10</b></td><td class="mono">0.3937″</td><td class="mono">25/64″</td><td class="mono">9.922</td><td class="mono">−0.078</td></tr>
+    <tr><td><b>11</b></td><td class="mono">0.4331″</td><td class="mono">7/16″</td><td class="mono">11.113</td><td class="mono">+0.113</td></tr>
+    <tr><td><b>12</b></td><td class="mono">0.4724″</td><td class="mono">15/32″</td><td class="mono">11.906</td><td class="mono">−0.094</td></tr>
+    <tr><td><b>13</b></td><td class="mono">0.5118″</td><td class="mono">33/64″</td><td class="mono">13.097</td><td class="mono">+0.097</td></tr>
+    <tr><td><b>14</b></td><td class="mono">0.5512″</td><td class="mono">35/64″</td><td class="mono">13.891</td><td class="mono">−0.109</td></tr>
+    <tr><td><b>15</b></td><td class="mono">0.5906″</td><td class="mono">19/32″</td><td class="mono">15.081</td><td class="mono">+0.081</td></tr>
+    <tr><td><b>16</b></td><td class="mono">0.6299″</td><td class="mono">5/8″</td><td class="mono">15.875</td><td class="mono">−0.125</td></tr>
+    <tr><td><b>17</b></td><td class="mono">0.6693″</td><td class="mono">43/64″</td><td class="mono">17.066</td><td class="mono">+0.066</td></tr>
+    <tr><td><b>18</b></td><td class="mono">0.7087″</td><td class="mono">45/64″</td><td class="mono">17.859</td><td class="mono">−0.141</td></tr>
+    <tr><td><b>19</b></td><td class="mono">0.7480″</td><td class="mono">3/4″</td><td class="mono">19.050</td><td class="mono">+0.050</td></tr>
+    <tr><td><b>20</b></td><td class="mono">0.7874″</td><td class="mono">25/32″</td><td class="mono">19.844</td><td class="mono">−0.156</td></tr>
+    </table></div>
+    <div class="table-wrap"><table id="tolConvTable2">
+    <tr><th>公制尺寸（mm）</th><th>英吋（小數）</th><th>最接近分數</th><th>換回 mm</th><th>差值（mm）</th></tr>
+    <tr><td><b>21</b></td><td class="mono">0.8268″</td><td class="mono">53/64″</td><td class="mono">21.034</td><td class="mono">+0.034</td></tr>
+    <tr><td><b>22</b></td><td class="mono">0.8661″</td><td class="mono">55/64″</td><td class="mono">21.828</td><td class="mono">−0.172</td></tr>
+    <tr><td><b>23</b></td><td class="mono">0.9055″</td><td class="mono">29/32″</td><td class="mono">23.019</td><td class="mono">+0.019</td></tr>
+    <tr><td><b>24</b></td><td class="mono">0.9449″</td><td class="mono">15/16″</td><td class="mono">23.813</td><td class="mono">−0.188</td></tr>
+    <tr><td><b>25</b></td><td class="mono">0.9843″</td><td class="mono">63/64″</td><td class="mono">25.003</td><td class="mono">+0.003</td></tr>
+    <tr><td><b>26</b></td><td class="mono">1.0236″</td><td class="mono">1-1/32″</td><td class="mono">26.194</td><td class="mono">+0.194</td></tr>
+    <tr><td><b>27</b></td><td class="mono">1.0630″</td><td class="mono">1-1/16″</td><td class="mono">26.988</td><td class="mono">−0.012</td></tr>
+    <tr><td><b>28</b></td><td class="mono">1.1024″</td><td class="mono">1-7/64″</td><td class="mono">28.178</td><td class="mono">+0.178</td></tr>
+    <tr><td><b>29</b></td><td class="mono">1.1417″</td><td class="mono">1-9/64″</td><td class="mono">28.972</td><td class="mono">−0.028</td></tr>
+    <tr><td><b>30</b></td><td class="mono">1.1811″</td><td class="mono">1-3/16″</td><td class="mono">30.163</td><td class="mono">+0.163</td></tr>
+    <tr><td><b>31</b></td><td class="mono">1.2205″</td><td class="mono">1-7/32″</td><td class="mono">30.956</td><td class="mono">−0.044</td></tr>
+    <tr><td><b>32</b></td><td class="mono">1.2598″</td><td class="mono">1-17/64″</td><td class="mono">32.147</td><td class="mono">+0.147</td></tr>
+    </table></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>常用英制六角扳手 → 公制對照</h3><div class="table-wrap"><table id="tolReverseTable">
+      <tr><th>英制扳手</th><th>換算 mm</th><th>最接近公制尺寸</th></tr>
+      <tr><td class="mono">5/16″</td><td class="mono">7.938</td><td>M8（小 0.063，不建議代用）</td></tr>
+      <tr><td class="mono">3/8″</td><td class="mono">9.525</td><td>介於 M9 與 M10 之間，無對應</td></tr>
+      <tr><td class="mono">7/16″</td><td class="mono">11.113</td><td>M11（大 0.113，進不去）</td></tr>
+      <tr><td class="mono">1/2″</td><td class="mono">12.700</td><td>介於 M12 與 M13 之間，無對應</td></tr>
+      <tr><td class="mono">9/16″</td><td class="mono">14.288</td><td>M14（大 0.288，進不去）</td></tr>
+      <tr><td class="mono">5/8″</td><td class="mono">15.875</td><td>M16（小 0.125，會搖晃）</td></tr>
+      <tr><td class="mono">3/4″</td><td class="mono">19.050</td><td>M19（大 0.050，偏緊）</td></tr>
+      <tr><td class="mono">7/8″</td><td class="mono">22.225</td><td>M22（大 0.225，進不去）</td></tr>
+      <tr><td class="mono">1″</td><td class="mono">25.400</td><td>介於 M25 與 M26 之間，無對應</td></tr>
+      <tr><td class="mono">1-1/16″</td><td class="mono">26.988</td><td>M27（小 0.012，最接近）</td></tr>
+      <tr><td class="mono">1-1/4″</td><td class="mono">31.750</td><td>M32（小 0.250，會搖晃）</td></tr>
+    </table></div><p class="note">此對照表可編輯，但不會自動跟著表 A 變動；即時反查請用下方換算工具，會依目前表 A 的尺寸與 min／max 判斷。</p></div>
+    <div class="card"><h3>看英制圖面的換算例</h3>
+      <ul class="tight">
+        <li>圖面寫 <b>0.748″</b> → ×25.4 ＝ 19.00 mm → 就是 <b>M19</b>，查表 A 用 19.065–19.275 判定。</li>
+        <li>圖面寫 <b>3/4″ socket</b> → 19.05 mm，比 M19 標稱大 0.05，屬英制規格，不要直接套公制公差，先跟客戶確認制式。</li>
+        <li>圖面只寫 <b>1″</b> → 25.4 mm，落在 M25 與 M26 之間，沒有對應公制標準孔，務必回問是英制孔還是標錯。</li>
+        <li>量到孔對邊 <b>0.866″</b> → 22.00 mm → M22，合格範圍 22.065–22.275，量測時記得把英吋量具讀值先換回 mm 再比。</li>
+      </ul>
+      <p class="note">公制與英制只差零點幾 mm 時最危險：扳手好像進得去，卻是偏心咬合，鎖幾次就滑角。制式不明時，先量實測值換算確認，再決定用哪張表判定。</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px"><h3>公制 ⇄ 英制換算與英制扳手反查（依目前表 A 即時計算）</h3>
+    <div class="fields">
+      <div><label for="tolConvMm">公制尺寸（mm）— M19 填 19</label><input type="number" id="tolConvMm" value="19" step="0.1" inputmode="decimal"></div>
+      <div><label for="tolConvIn">英制扳手（inch，小數）</label><input type="number" id="tolConvIn" value="0.75" step="0.001" inputmode="decimal"></div>
+    </div>
+    <div class="result" id="tolConvResult" aria-live="polite"></div>
+    <p class="note">反查判斷用的是表 A 目前的尺寸與 min／max：你自定義修改、新增或刪除表 A 的列，這裡會跟著變。英制尺寸小於 min＝進得去但咬合偏鬆；大於 max＝進不去，不要硬敲。</p>
+  </div>
+
+  <h3 style="margin:20px 0 8px">表 B · 英制方孔 — 1/4、3/8、1/2、3/4（套筒驅動方孔） <span class="badge o">min / max 單位：mm</span></h3>
+  <div class="table-wrap"><table id="tolSqTable">
+    <tr><th>尺寸</th><th>min（mm）</th><th>max（mm）</th></tr>
+    <tr><td><b>1/4</b></td><td class="mono">6.426</td><td class="mono">6.553</td></tr>
+    <tr><td><b>3/8</b></td><td class="mono">9.601</td><td class="mono">9.728</td></tr>
+    <tr><td><b>1/2</b></td><td class="mono">12.776</td><td class="mono">12.903</td></tr>
+    <tr><td><b>3/4</b></td><td class="mono">19.126</td><td class="mono">19.253</td></tr>
+  </table></div>
+  <p class="note">方孔只需要英制、不需要公制，本表只放 1/4、3/8、1/2、3/4 四種，只顯示尺寸、min、max 三欄（min／max 單位 mm）。預設值依 ASA 英制方孔（female）尺寸換算為 mm，可在編輯模式依工廠標準自行修改保存（登入後保存到雲端），正式判定依圖面。讀表例：1/2″ 方孔量到 12.776–12.903 都合格；小於 min 方榫進不去，大於 max 咬合不足易滑角。編輯模式下四列 min／max 可改、可刪列、可新增列（新增後尺寸填如 5/8），上方快速查閱與實測判定會跟著改後數值走。</p>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>表 C · 一般公差 DIN ISO 2768-1（m 級，線性尺寸）</h3>
+      <div class="table-wrap"><table id="tolGenTable">
+        <tr><th>標稱尺寸範圍（mm）</th><th>允許偏差</th></tr>
+        <tr><td>0.5 – 6</td><td class="mono">± 0.1</td></tr>
+        <tr><td>6 – 30</td><td class="mono">± 0.2</td></tr>
+        <tr><td>30 – 120</td><td class="mono">± 0.3</td></tr>
+        <tr><td>120 – 400</td><td class="mono">± 0.5</td></tr>
+        <tr><td>400 – 1000</td><td class="mono">± 0.8</td></tr>
+        <tr><td>1000 – 2000</td><td class="mono">± 1.2</td></tr>
+      </table></div>
+      <p class="note">圖面沒逐一標公差、標題欄寫 ISO 2768-m 時用這張。注意：內六角／英制方孔的對邊<b>不</b>用一般公差，內六角用上面表 A 的 min／max、英制方孔用表 B 的 min／max。</p>
+    </div>
+    <div class="card"><h3>表 D · 圓孔公差帶速查 H7 / H8 / H9（DIN ISO 286）</h3>
+      <div class="table-wrap"><table id="tolHoleTable">
+        <tr><th>標稱直徑（mm）</th><th>H7（+）</th><th>H8（+）</th><th>H9（+）</th></tr>
+        <tr><td>3 – 6</td><td class="mono">0.012</td><td class="mono">0.018</td><td class="mono">0.030</td></tr>
+        <tr><td>6 – 10</td><td class="mono">0.015</td><td class="mono">0.022</td><td class="mono">0.036</td></tr>
+        <tr><td>10 – 18</td><td class="mono">0.018</td><td class="mono">0.027</td><td class="mono">0.043</td></tr>
+        <tr><td>18 – 30</td><td class="mono">0.021</td><td class="mono">0.033</td><td class="mono">0.052</td></tr>
+        <tr><td>30 – 50</td><td class="mono">0.025</td><td class="mono">0.039</td><td class="mono">0.062</td></tr>
+      </table></div>
+      <p class="note">H 孔下偏差為 0：例 ⌀10 H7 ＝ 10.000–10.015。冷鍛導正孔、定位孔常標 H7／H8；一般通孔多為 H9 或直接用表 C 一般公差。</p>
+    </div>
+  </div>
+
+  <details><summary>塞規（通止規）怎麼做最省事？</summary>
+    <p>通規做 min、止規做 max：通規要順順進到底（到圖面要求深度），止規進不去（或只進口部倒角）就是合格。六角塞規要用標準六角棒料研磨，方孔塞規用方棒研磨，塞規本身公差抓（max−min）的 1/10，磨損後定期用分厘卡復驗。量產抽驗建議：開機首件全量三組對邊，穩定後每小時抽 3–5 支只量最小對邊，接近 min 就提前換沖頭。</p>
+  </details>
+  <details><summary>圖面寫 DIN 912 / DIN 6912 跟這張表有什麼不同？</summary>
+    <p>DIN 912（現 DIN EN ISO 4762）是內六角螺絲的產品標準，DIN 6912 是矮頭／導正孔版本 — 兩者的孔（socket）對邊公差都回到 ISO 4759-1，也就是表 A 的 min／max。差別主要在頭高、深度與導正孔，不在 min／max 本身。客戶圖若引用美規 ASME B18.3，數值會略有不同（英制系列），下單前先確認引用的是 DIN 還是 ASME，不要混表。</p>
+  </details>
+</section>
+
+<!-- ============ 模具設計 ============ -->
+<section id="die">
+  <h2>6 · 模具設計重點</h2>
+  <p class="desc">多工位模具貴在壽命與穩定。設計與保養時逐項對照，斷沖、裂模、尺寸漂移大多有前兆。</p>
+  <div class="grid3">
+    <div class="card"><h3>結構與配合</h3><ul class="tight"><li>模仁用預力環（shrink ring）壓配，干涉量依成形壓力選，避免模仁爆裂</li><li>沖頭與模孔同心度是同軸度的根本，模座定位銷不可省</li><li>頂出桿長度逐站核對，頂出不足會包料、雙擊</li><li>剪斷模與剪刀間隙約線徑的 3–6%（單邊），鈍了先出毛邊</li></ul></div>
+    <div class="card"><h3>圓角・間隙・脫模</h3><ul class="tight"><li>頭下 R 盡量放大，R 小一級、裂紋風險高一截</li><li>擠壓模入口角與工作帶長度決定力與表面，帶太長力大、太短尺寸不穩</li><li>模孔拔模斜度與拋光方向順出料方向，避免拉傷</li><li>精整站留量單邊約 0.03–0.08 mm，顧公差也顧壽命</li></ul></div>
+    <div class="card"><h3>材料與硬度</h3><ul class="tight"><li>一般模仁：SKD11（HRC 58–62）</li><li>高負荷 / 長壽命：粉末高速鋼、鎢鋼（依縮減率與批量選）</li><li>沖頭重視韌性，避免只追硬度造成崩角</li><li>表面處理：TiN / TiCN 塗層可降摩擦、延壽，但尺寸要預留塗層厚度</li></ul></div>
+  </div>
+  <div class="table-wrap" style="margin-top:14px"><table>
+    <tr><th>異常</th><th>先懷疑的模具原因</th><th>對策</th></tr>
+    <tr><td>頭部裂紋</td><td>頭下 R 太小、聚料形狀不對</td><td>放大 R、改預成形形狀、降單站縮減</td></tr>
+    <tr><td>桿部折疊</td><td>聚料過量、鐓鍛比過大</td><td>分站聚料、調整送料長度</td></tr>
+    <tr><td>斷沖頭</td><td>同心不良、潤滑不足、力估不足</td><td>校對心、查潤滑、回頭重算鍛造壓力</td></tr>
+    <tr><td>尺寸慢慢漂移</td><td>模孔磨損、機台溫度上升</td><td>定量抽驗、到壽命件數強制換模</td></tr>
+    <tr><td>表面拉傷</td><td>模孔拋光不良、皮膜破裂</td><td>重新拋光、查磷化 / 潤滑濃度</td></tr>
+    <tr><td>毛邊變大</td><td>剪斷模鈍化、間隙變大</td><td>研磨或換剪模，記錄件數</td></tr>
+  </table></div>
+  <div class="warnbox"><b>壽命管理：</b>每一副模具建立件數履歷 — 上機件數、下機原因、研磨次數。沒有件數記錄，壽命就只能靠猜，斷模永遠來得「很突然」。</div>
+</section>
+
+<!-- ============ 調機記錄 ============ -->
+<section id="setup">
+  <h2>7 · 調機重點記錄</h2>
+  <p class="desc">換模調機時把各工位設定與注意事項記下來。<b>調機記錄不用登入，任何人都可以查看、新增、編輯、刪除</b>：填好按「儲存這筆記錄」，會存到 Supabase 雲端共用一份並出現在下方清單，重新整理、換手機或電腦打開都看得到同一份；每筆記錄下方都有「編輯」可回填表單修改、「刪除」可整筆刪掉，也可複製、搜尋、全部刪除。要帶走或貼到群組，用「下載全部記錄」存成文字檔。</p>
+  <div class="auth-panel" id="authPanel">
+    <div id="authLoggedOut">
+      <h3>🔒 登入 / 註冊 — 任何人可登入閱讀，僅管理者可修改（調機記錄、問題重點記錄欄不用登入）</h3>
+      <p style="color:var(--ink);font-weight:800;margin-bottom:6px">第一次使用請先註冊，註冊不用驗證信，密碼至少 6 碼。</p>
+      <p><b>調機記錄與問題重點記錄欄完全開放，不用登入，任何人都可以編輯</b>，記錄共用一份存在雲端。這裡任何人都可以註冊登入閱讀管理者保存的內容；<b>只有管理者帳號能修改「編輯全部內容」</b>（DIN 公差表等頁面內容），管理者的自定義修改會自動保存到雲端，所有人打開都看得到。上面的計算器和公差表不需要登入，照常可用。</p>
+      <p style="color:var(--ink);font-weight:800">登入一次後，這台裝置會保持登入，不用每次輸入密碼。換裝置或換瀏覽器才需要再登入一次。</p>
+      <form id="authForm" novalidate>
+        <div class="auth-fields">
+          <div><label for="authEmail">電子信箱</label><input type="email" id="authEmail" autocomplete="email" placeholder="例：you@example.com"></div>
+          <div><label for="authPassword">密碼（至少 6 碼）</label><input type="password" id="authPassword" autocomplete="current-password" placeholder="請輸入密碼"></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn orange" id="registerBtn">第一次使用？註冊新帳號</button>
+          <button type="submit" class="btn secondary" id="loginBtn">已有帳號登入</button>
+        </div>
+      </form>
+    </div>
+    <div id="authLoggedIn" class="hidden">
+      <div class="auth-loggedin">
+        <p>✓ 已登入<br><span id="authRoleText" style="color:var(--muted);font-size:.9rem"></span></p>
+        <button type="button" class="btn secondary" id="logoutBtn">登出</button>
+      </div>
+    </div>
+    <p class="auth-msg hidden" id="authMsg" role="status" aria-live="polite"></p>
+    <div class="btn-row hidden" id="authRetryWrap">
+      <button type="button" class="btn orange" id="authRetryBtn">重試連線</button>
+    </div>
+  </div>
+  <p class="note" id="cloudStatus" role="status" aria-live="polite">☁️ 正在從雲端載入共用調機記錄…（不用登入，任何人都可以編輯）</p>
+  <form id="setupForm">
+    <div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div><label>日期</label><input type="date" id="fDate"></div>
+      <div><label>機台編號 / 噸數</label><input type="text" id="fMachine" placeholder="例：NF-19B-6S / 150T"></div>
+      <div><label>產品名稱 / 料號</label><input type="text" id="fProduct" placeholder="例：六角頭螺栓 M10"></div>
+      <div><label>材料 / 線徑</label><input type="text" id="fMaterial" placeholder="例：SWRCH45K ⌀10.5"></div>
+      <div><label>調機人員</label><input type="text" id="fPerson" placeholder="姓名"></div>
+      <div><label>生產速度 SPM</label><input type="number" id="fSpm" placeholder="例：85" inputmode="numeric"></div>
+    </div>
+    <div class="fields" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div><label>送料長度（mm）</label><input type="text" id="fFeed" placeholder="例：32.5"></div>
+      <div><label>剪斷 / 夾持重點</label><input type="text" id="fCut" placeholder="例：夾爪壓力、剪模狀況"></div>
+      <div><label>模具編號</label><input type="text" id="fLube" placeholder="例：模具編號"></div>
+      <div><label>沖頭位置</label><input type="text" id="fPunchPosition" placeholder="例：沖頭位置"></div>
+    </div>
+    <h3 style="margin:18px 0 8px">各工位設定</h3>
+    <div id="stationList"></div>
+    <div class="btn-row"><button type="button" class="btn secondary" id="addStation">＋ 新增工位</button></div>
+    <div style="margin-top:14px"><label>整體注意事項 / 異常與對策</label><textarea id="fNotes" placeholder="例：第 3 站頭下 R 易裂，SPM 先降到 70，量產穩定後再拉回；換線時注意硬度批號…"></textarea></div>
+    <div class="btn-row">
+      <button type="submit" class="btn orange" id="saveRecBtn">儲存這筆記錄</button>
+      <button type="button" class="btn secondary hidden" id="cancelEditRecBtn">取消編輯</button>
+      <button type="button" class="btn secondary" id="fillDemo">帶入範例看格式</button>
+    </div>
+    <p class="note cloud-mirror hidden" role="status" aria-live="polite"></p>
+    <p class="note hidden" id="editingNotice" style="background:#fff7ed;border:1px solid #fdba74;color:#7c2d12">正在編輯已存的記錄 — 改完按「更新這筆記錄」就會覆蓋原來那筆，不會新增一筆。</p>
+  </form>
+  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+  <div class="fields" style="max-width:460px"><div><label>搜尋已存記錄（產品 / 機台 / 材料 / 模具編號 / 沖頭位置）</label><input type="search" id="recSearch" placeholder="輸入關鍵字篩選"></div></div>
+  <div id="recordList" style="margin-top:14px"></div>
+  <div class="btn-row"><button type="button" class="btn" id="downloadRec">下載全部記錄（.txt）</button><button type="button" class="btn danger" id="clearAllRec">🗑 刪除全部記錄</button></div>
+  <p class="note cloud-mirror hidden" role="status" aria-live="polite"></p>
+  <p class="note">☁️ 記錄保存在 Supabase 雲端資料庫共用一份，不用登入：重新整理或換手機、電腦打開都會自動載入同一份記錄，任何人都可以新增、編輯、刪除。下載文字檔可再留一份離線備份。</p>
+</section>
+
+<!-- ============ 問題重點記錄欄 ============ -->
+<section id="problem">
+  <h2>8 · 問題重點記錄欄</h2>
+  <p class="desc">現場遇到問題先記在這裡：哪一台、哪支產品、問題重點是什麼、怎麼處理的。<b>問題重點記錄欄不用登入，任何人都可以查看、新增、編輯、刪除</b>：填好按「儲存這筆問題記錄」，會存到雲端共用一份並出現在下方清單（最新在前），重新整理、換手機或電腦打開都看得到同一份；每筆都有「編輯」可回填表單修改、「刪除」需再按一次確認，也可複製、搜尋、下載文字檔。</p>
+  <p class="note" id="probCloudStatus" role="status" aria-live="polite">☁️ 正在從雲端載入共用問題記錄…（不用登入，任何人都可以編輯）</p>
+  <div class="btn-row hidden" id="probRetryWrap" style="margin:0 0 14px"><button type="button" class="btn orange" id="probRetryBtn">重試連線</button></div>
+  <form id="problemForm">
+    <div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div><label for="probDate">日期</label><input type="date" id="probDate"></div>
+      <div><label for="probMachineProduct">機台編號 / 產品</label><input type="text" id="probMachineProduct" placeholder="例：NF-19B-6S / 六角頭螺栓 M10"></div>
+      <div><label for="probPerson">記錄人員</label><input type="text" id="probPerson" placeholder="姓名"></div>
+    </div>
+    <div style="margin-top:14px"><label for="probProblem">問題重點</label><textarea id="probProblem" placeholder="例：第 3 站頭下 R 出現裂紋，SPM 85 時約每 200 支出現 1 支，換線後開始…"></textarea></div>
+    <div style="margin-top:14px"><label for="probSolution">處理方式</label><textarea id="probSolution" placeholder="例：SPM 先降到 70，檢查潤滑濃度與沖頭圓角，試打 50 支確認無裂再量產…"></textarea></div>
+    <div class="btn-row">
+      <button type="submit" class="btn orange" id="saveProbBtn">儲存這筆問題記錄</button>
+      <button type="button" class="btn secondary hidden" id="cancelEditProbBtn">取消編輯</button>
+    </div>
+    <p class="note hidden" id="probEditingNotice" style="background:#fff7ed;border:1px solid #fdba74;color:#7c2d12">正在編輯已存的問題記錄 — 改完按「更新這筆問題記錄」就會覆蓋原來那筆，不會新增一筆。</p>
+  </form>
+  <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+  <div class="fields" style="max-width:560px"><div><label for="probSearch">搜尋問題記錄（機台 / 產品 / 問題重點 / 處理方式 / 記錄人員）</label><input type="search" id="probSearch" placeholder="輸入關鍵字篩選"></div></div>
+  <div id="probRecordList" style="margin-top:14px"></div>
+  <div class="btn-row"><button type="button" class="btn" id="probDownloadBtn">下載全部問題記錄（.txt）</button></div>
+  <p class="note">☁️ 問題記錄保存在 Supabase 雲端資料庫共用一份，不用登入：重新整理或換手機、電腦打開都會自動載入同一份記錄，任何人都可以新增、編輯、刪除。下載文字檔可再留一份離線備份。</p>
+</section>
+
+<footer>冷鍛工具箱 · 多工位冷鍛機現場版 — 計算結果為估算，量產前請以試打與實測為準。</footer>
+</div>
+
+<script>
+function num(v, dft){ var n = parseFloat(v); return isFinite(n) && n > 0 ? n : (dft !== undefined ? dft : 1); }
+function fmt(n, d){ return n.toLocaleString('zh-TW',{maximumFractionDigits:d!==undefined?d:2, minimumFractionDigits:0}); }
+function rho(){ return num(document.getElementById('density').value, 7.8); }
+document.getElementById('matPreset').addEventListener('change', function(){ if(this.value) document.getElementById('density').value = this.value; calcWeight(); });
+document.getElementById('density').addEventListener('input', calcWeight);
+
+/* ---------- 重量計算 ---------- */
+var shape = 'round';
+var tabs = document.querySelectorAll('.shape-tabs button');
+tabs.forEach(function(b){ b.addEventListener('click', function(){ tabs.forEach(function(x){x.classList.remove('active')}); b.classList.add('active'); shape = b.dataset.shape; document.querySelectorAll('.shape-panel').forEach(function(p){p.classList.add('hidden')}); document.getElementById('p-'+shape).classList.remove('hidden'); calcWeight(); }); });
+document.querySelectorAll('.w-in').forEach(function(i){ i.addEventListener('input', calcWeight); });
+function panelVals(id){ var o={}; document.querySelectorAll('#'+id+' .w-in').forEach(function(i){ o[i.dataset.k]= i.value===''? null : parseFloat(i.value); }); return o; }
+function calcWeight(){
+  var r = rho(), A=0, V=0, extra='', L=0;
+  if(shape==='round'){ var v=panelVals('p-round'); var D=num(v.D), Lp=num(v.L); L=Lp; A=Math.PI*D*D/4; }
+  if(shape==='hex'){ var v2=panelVals('p-hex'); L=num(v2.L); var aS = v2.S? 0.8660254*v2.S*v2.S : 0; var aE = v2.E? 0.8660254*Math.pow(v2.E*0.8660254,2) : 0; A=Math.max(aS,aE); extra = aE>aS && aS>0 ? '（對角換算截面較大，已取對角）' : (aS>0&&aE>0?'（對邊截面較大，已取對邊）':''); }
+  if(shape==='square'){ var v3=panelVals('p-square'); L=num(v3.L); var aS3=v3.S? v3.S*v3.S:0; var aE3=v3.E? v3.E*v3.E/2:0; A=Math.max(aS3,aE3); extra = aE3>aS3 && aS3>0 ? '（對角換算截面較大，已取對角）' : ''; }
+  if(shape==='flat'){ var v4=panelVals('p-flat'); var D4=num(v4.D), F=num(v4.F); L=num(v4.L); var warn=document.getElementById('flatWarn'); if(F>D4){ warn.textContent='⚠ 扁對邊 F 已大於圓外徑 D，請核對尺寸。'; warn.style.color='var(--warn)'; } else { warn.textContent='扁對邊必須 ≤ 圓外徑，超過會自動提醒。'; warn.style.color=''; } var R=D4/2, h=(D4-F)/2; var seg=0; if(h>0){ var x=Math.max(-1,Math.min(1,(R-h)/R)); seg = R*R*Math.acos(x) - (R-h)*Math.sqrt(Math.max(0,2*R*h-h*h)); } A=Math.PI*R*R - 2*seg; }
+  if(shape==='cone'){ var v5=panelVals('p-cone'); var D1=v5.D1, D2=v5.D2, Lc=v5.L, ANG=v5.ANG; /* 任三求四 */ if(D1&&D2&&Lc&&!ANG){ ANG = 2*Math.atan(Math.abs(D1-D2)/(2*Lc))*180/Math.PI; } else if(D1&&D2&&ANG&&!Lc){ Lc = Math.abs(D1-D2)/(2*Math.tan(ANG*Math.PI/360)); } else if(D1&&Lc&&ANG&&!D2){ D2 = D1 - 2*Lc*Math.tan(ANG*Math.PI/360); } else if(D2&&Lc&&ANG&&!D1){ D1 = D2 + 2*Lc*Math.tan(ANG*Math.PI/360); } D1=num(D1,10); D2=num(D2,1); Lc=num(Lc,1); L=Lc; V=Math.PI*Lc/12*(D1*D1+D1*D2+D2*D2); A=V/Lc; extra='錐角 θ ≈ '+fmt(ANG||2*Math.atan(Math.abs(D1-D2)/(2*Lc))*180/Math.PI,2)+'°，平均截面 '+fmt(A)+' mm²'; }
+  if(shape==='tube'){ var v6=panelVals('p-tube'); var OD=num(v6.OD), ID=num(v6.ID); L=num(v6.L); A=Math.PI/4*(OD*OD-ID*ID); extra='肉厚 t = '+fmt((OD-ID)/2)+' mm'; }
+  if(shape!=='cone') V=A*L;
+  var Wg = V/1000*r; /* mm3->cm3 * g/cm3 = g */
+  document.getElementById('weightResult').innerHTML = '<div>截面積 <b>'+fmt(A)+' mm²</b> ・ 體積 <b>'+fmt(V)+' mm³</b></div><div>單件重量 <b>'+fmt(Wg)+' g</b> <span class="sub">（'+fmt(Wg/1000,4)+' kg）</span> ・ 每米重量 <b>'+fmt(L>0? Wg/L*1000/1000:0,3)+' kg/m</b></div>'+(extra?'<div class="sub">'+extra+'</div>':'');
+  calcWire(); calcPc();
+}
+function wirePerMeter(d){ return Math.PI/4*d*d*rho()/1000; } /* kg/m */
+function calcWire(){ var d=num(document.getElementById('wireD').value,8), kg=num(document.getElementById('wireKg').value,500); var pm=wirePerMeter(d); document.getElementById('wireResult').innerHTML='每米 <b>'+fmt(pm,3)+' kg/m</b> ・ '+fmt(kg)+' kg 約 <b>'+fmt(kg/pm,1)+' m</b><div class="sub">約可打（未扣損耗）依單支長度再除，見右側估算</div>'; }
+function calcPc(){ var w=num(document.getElementById('pcW').value,25), d=num(document.getElementById('pcD').value,8), loss=num(document.getElementById('pcLoss').value,0); var a=Math.PI/4*d*d; var len=w/rho()*1000/a; document.getElementById('pcResult').innerHTML='淨送料長度 <b>'+fmt(len,1)+' mm</b> ・ 加損耗後 <b>'+fmt(len+loss,1)+' mm/支</b><div class="sub">每千支約用線 '+fmt((len+loss)*wirePerMeter(d),2)+' kg</div>'; }
+['wireD','wireKg','pcW','pcD','pcLoss'].forEach(function(id){ document.getElementById(id).addEventListener('input', function(){calcWire();calcPc();}); });
+
+/* ---------- 壓力 ---------- */
+function calcCut(){ var d=num(document.getElementById('cutD').value,10), uts=num(document.getElementById('cutUTS').value,550), k=num(document.getElementById('cutK').value,0.7); var A=Math.PI*d*d/4; var P=A*uts*k/1000; document.getElementById('cutResult').innerHTML='剪斷力 <b>'+fmt(P,1)+' kN</b> <span class="sub">≈ '+fmt(P/9.80665,2)+' tonf ・ 截面積 '+fmt(A)+' mm² ・ τ ≈ '+fmt(uts*k,0)+' MPa</span>'; }
+function calcFg(){ var d=num(document.getElementById('fgD').value,20), s=num(document.getElementById('fgS').value,750), k=parseFloat(document.getElementById('fgK').value); var A=Math.PI*d*d/4; var P=s*A*k/1000; document.getElementById('fgResult').innerHTML='鍛造壓力 <b>'+fmt(P,0)+' kN</b> <span class="sub">≈ '+fmt(P/9.80665,1)+' tonf ・ 建議選機餘裕後約 '+fmt(P*1.25/9.80665,0)+' tonf 以上 ・ 投影面積 '+fmt(A)+' mm²</span>'; }
+['cutD','cutUTS','cutK'].forEach(function(id){document.getElementById(id).addEventListener('input',calcCut)});
+['fgD','fgS','fgK'].forEach(function(id){document.getElementById(id).addEventListener('input',calcFg);document.getElementById(id).addEventListener('change',calcFg)});
+
+/* ---------- 變形比例 ---------- */
+function calcRA(){ var d0=num(document.getElementById('raD0').value,10), d1=num(document.getElementById('raD1').value,7); var A0=Math.PI*d0*d0/4, A1=Math.PI*d1*d1/4; var ra=(A0-A1)/A0*100, lam=A0/A1, eps=Math.log(lam); var judge = ra<=15?'精整等級，力小、顧尺寸':(ra<=45?'一般單站可接受範圍':(ra<=60?'偏重，注意裂紋與模具壽命，建議分站':'過重！強烈建議分站或先退火')); document.getElementById('raResult').innerHTML='斷面縮減率 RA <b>'+fmt(ra,1)+'%</b> ・ 擠壓比 λ <b>'+fmt(lam)+'</b> ・ 真應變 ε <b>'+fmt(eps,3)+'</b><div class="sub">判斷：'+judge+'</div>'; }
+function calcUp(){ var L=num(document.getElementById('upL').value,28), d=num(document.getElementById('upD').value,10), h1=num(document.getElementById('upH1').value,12); var ratio=L/d; var judge=ratio<=2.3?'一次鐓鍛安全範圍':(ratio<=4.5?'需要預成形 / 聚料站':'超過 4.5，必須分多次聚料'); var headD=Math.sqrt(d*d*L/h1); document.getElementById('upResult').innerHTML='鐓鍛比 L/D <b>'+fmt(ratio)+'</b> ・ 估鐓後頭徑約 <b>'+fmt(headD,1)+' mm</b><div class="sub">判斷：'+judge+'（頭徑依體積不變估算，未計飛邊與充填損失）</div>'; }
+['raD0','raD1'].forEach(function(id){document.getElementById(id).addEventListener('input',calcRA)});
+['upL','upD','upH1'].forEach(function(id){document.getElementById(id).addEventListener('input',calcUp)});
+
+/* ---------- 圖紙 ---------- */
+function calcTap(){ var d=num(document.getElementById('tapD').value,8), p=num(document.getElementById('tapP').value,1.25); document.getElementById('tapResult').innerHTML='建議底孔 <b>⌀ '+fmt(d-p,2)+' mm</b> <span class="sub">（M'+fmt(d,1)+' × '+fmt(p,2)+'，粗牙概算；實際依攻牙方式與材質微調）</span>'; }
+['tapD','tapP'].forEach(function(id){document.getElementById(id).addEventListener('input',calcTap)});
+
+/* ---------- 調機記錄（Supabase 雲端保存） ---------- */
+var SB_URL='https://yatsoejytdrscwrovpgf.supabase.co';
+var SB_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlhdHNvZWp5dGRyc2N3cm92cGdmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5NDY4NDYsImV4cCI6MjEwODUyMjg0Nn0.1WzvKMv9yJ1p5YZdug8qbDv-cktGcJIQ4jYCmvsQPxw';
+var SB_TABLE=SB_URL+'/rest/v1/lengduan_setup_records';
+var SB_CONTENT_TABLE=SB_URL+'/rest/v1/lengduan_content_edits';
+var SB_PROBLEM_TABLE=SB_URL+'/rest/v1/lengduan_problem_records';
+var records=[]; var stationCount=0;
+var authSession=null; var SESSION_KEY='lengduan-supabase-session'; var refreshPromise=null;
+/* 任何人都可以註冊登入閱讀管理者保存的內容；只有管理者帳號能修改「編輯全部內容」。
+   管理者信箱不以明文寫在頁面裡（畫面與原始碼都不顯示完整信箱），這裡只比對雜湊做介面把關；
+   真正的寫入權限由 Supabase RLS 依登入信箱強制，非管理者送出寫入也會被後端擋下。
+   調機記錄不受影響，維持開放任何人編輯、不用登入。 */
+var ADMIN_EMAIL_HASH=[3027355199,3465765104];
+function normalizeEmail(email){ return String(email||'').trim().toLowerCase(); }
+function emailHash(str){
+  var h1=0xdeadbeef,h2=0x41c6ce57;
+  for(var i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return [h2>>>0,h1>>>0];
+}
+function isAdminEmail(email){
+  var h=emailHash(normalizeEmail(email));
+  return h[0]===ADMIN_EMAIL_HASH[0]&&h[1]===ADMIN_EMAIL_HASH[1];
+}
+function isAdminSession(){ return !!(authSession&&isAdminEmail(authSession.email)); }
+var pendingEditAfterAuth=false; /* 未登入點「編輯全部內容」時，登入成功後自動進入編輯模式 */
+var recordsLoading=true; var recordsError='';
+var refreshTimer=null; var pendingNetworkRetry=false; var contentLoadFailed=false; var retryingConnection=false;
+var NETWORK_KEEP_LOGIN_MSG='網路連線失敗，已保持登入，請檢查網路後按重試';
+/* 網路失敗（fetch 失敗／逾時／5xx／429）絕不清 session；只有 Auth 明確回覆 refresh_token 無效才登出 */
+function isTransientError(err){
+  if(!err) return true;
+  if(err.isNetwork) return true;
+  if(!err.status) return true;
+  return err.status>=500||err.status===429;
+}
+function isInvalidGrantError(err){
+  if(!err||(err.status!==400&&err.status!==401)) return false;
+  var raw=String(err.raw||err.message||'').toLowerCase();
+  return raw.indexOf('invalid_grant')>=0||raw.indexOf('invalid grant')>=0
+    ||raw.indexOf('refresh_token_not_found')>=0||raw.indexOf('refresh_token_already_used')>=0
+    ||raw.indexOf('invalid refresh token')>=0||raw.indexOf('refresh token not found')>=0
+    ||raw.indexOf('refresh token already used')>=0||raw.indexOf('session_not_found')>=0
+    ||raw.indexOf('token_revoked')>=0||raw.indexOf('refresh token revoked')>=0;
+}
+function fetchWithTimeout(url,options,ms){
+  options=options||{};
+  if(typeof AbortController==='undefined') return fetch(url,options);
+  var ctrl=new AbortController(); options.signal=ctrl.signal;
+  var timer=setTimeout(function(){ ctrl.abort(); },ms||15000);
+  return fetch(url,options).then(function(res){ clearTimeout(timer); return res; },function(err){ clearTimeout(timer); throw err; });
+}
+function showNetworkRetry(){
+  if(!authSession) return;
+  pendingNetworkRetry=true;
+  var wrap=document.getElementById('authRetryWrap');
+  if(wrap) wrap.classList.remove('hidden');
+  setAuthMsg(NETWORK_KEEP_LOGIN_MSG,'error');
+}
+function hideNetworkRetry(){
+  pendingNetworkRetry=false;
+  var wrap=document.getElementById('authRetryWrap');
+  if(wrap) wrap.classList.add('hidden');
+}
+function setCloudStatus(msg,isError){
+  var els=[document.getElementById('cloudStatus')];
+  document.querySelectorAll('.cloud-mirror').forEach(function(m){ els.push(m); });
+  els.forEach(function(el){
+    if(!el) return;
+    el.textContent=msg;
+    el.style.color=isError?'var(--warn)':'';
+    el.style.fontWeight=isError?'800':'';
+    if(el.classList.contains('cloud-mirror')) el.classList.toggle('hidden',!msg);
+  });
+}
+/* 調機記錄開放共用：未登入時用 anon key 當 Bearer（apikey 與 Authorization 都是 anon key）；
+   已登入時用 access_token。管理者自定義內容所有人可讀（contentReadFetch 用 anon key 讀），
+   寫入（contentFetch）只有管理者帳號能送出。 */
+function recordToken(){ return (authSession&&authSession.access_token)?authSession.access_token:SB_ANON_KEY; }
+function sbFetchOnce(base,path,options,allowAnon){
+  var token=allowAnon?recordToken():authSession.access_token;
+  var headers={'apikey':SB_ANON_KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+  if(options.prefer) headers['Prefer']=options.prefer;
+  return fetchWithTimeout(base+path,{method:options.method||'GET',headers:headers,body:options.body?JSON.stringify(options.body):undefined},20000).then(function(res){
+    if(!res.ok){ return res.text().then(function(t){ var e=new Error('雲端回應 '+res.status); e.status=res.status; e.raw=String(t||'').toLowerCase(); throw e; }); }
+    if(res.status===204) return null;
+    return res.text().then(function(t){ return t?JSON.parse(t):null; });
+  },function(err){
+    var e=new Error('網路連線失敗，請檢查網路後稍後再試。'); e.isNetwork=true; e.raw=String(err&&err.message||'').toLowerCase(); throw e;
+  });
+}
+/* 一般 401 先用 refresh_token 更新一次再重試；網路失敗保持登入並顯示重試；
+   只有 refresh 被 Auth 明確判定無效時，refreshSession 才會清除 session */
+function cloudFetch(base,path,options,allowAnon){
+  options=options||{};
+  if(!allowAnon&&(!authSession||!authSession.access_token)){ return Promise.reject(new Error('尚未登入')); }
+  return sbFetchOnce(base,path,options,allowAnon).catch(function(err){
+    if(err&&err.status===401&&authSession&&authSession.refresh_token){
+      return refreshSession().then(function(){ return sbFetchOnce(base,path,options,allowAnon); }).catch(function(err2){
+        if(authSession&&isTransientError(err2)) showNetworkRetry();
+        /* 調機記錄開放共用：登入已過期時改用 anon key 再試一次，不鎖定記錄 */
+        if(allowAnon&&!authSession) return sbFetchOnce(base,path,options,true);
+        throw err2;
+      });
+    }
+    if(authSession&&isTransientError(err)) showNetworkRetry();
+    throw err;
+  });
+}
+/* 調機記錄：不需登入，任何人都可以存取共用一份 */
+function sbFetch(path,options){ return cloudFetch(SB_TABLE,path,options,true); }
+/* 問題重點記錄欄：同樣不需登入，任何人都可以存取共用一份 */
+function probFetch(path,options){ return cloudFetch(SB_PROBLEM_TABLE,path,options,true); }
+/* 內容修改保存用（寫入）：非管理者絕不送出請求；401 只嘗試刷新，不強制登出重置 */
+function contentFetch(path,options){
+  if(!isAdminSession()) return Promise.reject(new Error('僅管理者可修改'));
+  return cloudFetch(SB_CONTENT_TABLE,path,options);
+}
+/* 管理者自定義內容讀取：不論登入與否都用 anon key 讀，所有人看同一份（唯讀） */
+function contentReadFetch(path){
+  var headers={'apikey':SB_ANON_KEY,'Authorization':'Bearer '+SB_ANON_KEY,'Content-Type':'application/json'};
+  return fetchWithTimeout(SB_CONTENT_TABLE+path,{method:'GET',headers:headers},20000).then(function(res){
+    if(!res.ok){ return res.text().then(function(t){ var e=new Error('雲端回應 '+res.status); e.status=res.status; e.raw=String(t||'').toLowerCase(); throw e; }); }
+    return res.text().then(function(t){ return t?JSON.parse(t):null; });
+  },function(err){
+    var e=new Error('網路連線失敗，請檢查網路後稍後再試。'); e.isNetwork=true; e.raw=String(err&&err.message||'').toLowerCase(); throw e;
+  });
+}
+function failMsg(defaultMsg){
+  /* 調機記錄不用登入，失敗訊息直接顯示原因，不再提示登入 */
+  return defaultMsg;
+}
+function normalizeRow(row){
+  var p=(row&&row.payload&&typeof row.payload==='object')?row.payload:{};
+  return {
+    id:row?row.id:null,
+    date:p.date||(row&&row.created_at?String(row.created_at).slice(0,10):''),
+    machine:(row&&row.machine)||p.machine||'',
+    product:(row&&row.product)||p.product||'',
+    material:p.material||'', person:p.person||'', spm:(p.spm===undefined||p.spm===null)?'':p.spm,
+    feed:p.feed||'', cut:p.cut||'', lube:p.lube||'', punchPosition:p.punchPosition||'',
+    notes:(row&&row.notes)||p.notes||'',
+    stations:Array.isArray(row&&row.stations)?row.stations:(Array.isArray(p.stations)?p.stations:[])
+  };
+}
+function recordBody(obj){ return {machine:obj.machine||'',product:obj.product||'',stations:obj.stations||[],notes:obj.notes||'',payload:obj}; }
+function loadRecords(){
+  /* 調機記錄不用登入：頁面載入就自動讀取雲端共用的一份 */
+  recordsLoading=true; recordsError='';
+  setCloudStatus('☁️ 正在從雲端載入共用調機記錄…（不用登入）');
+  renderRecords();
+  return sbFetch('?select=*&order=created_at.desc').then(function(rows){
+    records=(rows||[]).map(normalizeRow);
+    recordsLoading=false; recordsError='';
+    setCloudStatus('☁️ 已連上 Supabase 雲端，目前共 '+records.length+' 筆共用調機記錄（不用登入，任何人都可以編輯），重新整理或換裝置都看得到同一份。');
+    if(authSession&&!contentLoadFailed) hideNetworkRetry();
+    renderRecords();
+    return true;
+  }).catch(function(err){
+    recordsLoading=false;
+    if(isTransientError(err)){
+      recordsError=authSession?NETWORK_KEEP_LOGIN_MSG:'網路連線失敗，請檢查網路後按重試。';
+      if(authSession) showNetworkRetry();
+    }else{
+      recordsError='⚠ 雲端記錄載入失敗，請檢查網路後按重試。其他計算功能不受影響。';
+    }
+    setCloudStatus(recordsError,true);
+    renderRecords();
+    return false;
+  });
+}
+/* ---------- Supabase Auth 登入 ---------- */
+function saveSession(data,email){
+  authSession={
+    access_token:data.access_token,
+    refresh_token:data.refresh_token||(authSession&&authSession.refresh_token)||'',
+    expires_at:data.expires_at?data.expires_at*1000:Date.now()+((data.expires_in||3600)*1000),
+    email:email||(data.user&&data.user.email)||(authSession&&authSession.email)||''
+  };
+  /* refresh_token 每次更新都會輪替，必須把新的存回 localStorage，下次打開才能自動保持登入 */
+  try{ localStorage.setItem(SESSION_KEY,JSON.stringify(authSession)); }catch(e){}
+  scheduleRefresh();
+}
+function clearSession(){
+  authSession=null;
+  clearTimeout(refreshTimer); refreshTimer=null;
+  hideNetworkRetry();
+  try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+}
+/* access_token 剩不到 5 分鐘就自動用 refresh_token 更新，不等過期 */
+function scheduleRefresh(){
+  clearTimeout(refreshTimer); refreshTimer=null;
+  if(!authSession||!authSession.refresh_token||!authSession.expires_at) return;
+  var delay=authSession.expires_at-Date.now()-5*60*1000;
+  if(delay<30000) delay=30000;
+  if(delay>2147483647) delay=2147483647;
+  refreshTimer=setTimeout(function(){
+    if(!authSession) return;
+    refreshSession().then(function(){
+      if(pendingNetworkRetry) return retryConnection();
+    }).catch(function(){ /* 網路失敗已保持登入並顯示重試；60 秒後再自動試一次 */ 
+      if(authSession&&pendingNetworkRetry){ clearTimeout(refreshTimer); refreshTimer=setTimeout(function(){ if(authSession&&pendingNetworkRetry) retryConnection(); },60000); }
+    });
+  },delay);
+}
+function setAuthMsg(msg,kind){
+  var el=document.getElementById('authMsg');
+  if(!el) return;
+  el.textContent=msg||'';
+  el.className='auth-msg'+(msg?'':' hidden')+(kind==='error'?' error':kind==='ok'?' ok':'');
+}
+function setEditAuthMsg(msg,kind){
+  var el=document.getElementById('editAuthMsg');
+  if(!el) return;
+  el.textContent=msg||'';
+  el.className='edit-auth-msg'+(msg?'':' hidden')+(kind==='error'?' error':kind==='ok'?' ok':'');
+}
+/* 編輯按鈕標籤：未登入顯示鎖頭提示需先輸入密碼；已登入（保持登入）直接編輯 */
+function syncEditAuthButton(){
+  var btn=document.getElementById('toggleEditBtn');
+  if(!btn) return;
+  if(typeof editMode!=='undefined'&&editMode){ btn.textContent='編輯中…點文字直接改'; return; }
+  btn.textContent=isAdminSession()?'✏️ 編輯全部內容':(authSession?'🔒 編輯全部內容（僅管理者可修改）':'🔒 編輯全部內容（需先登入）');
+}
+function openEditAuthModal(){
+  pendingEditAfterAuth=true;
+  var modal=document.getElementById('editAuthModal');
+  if(!modal) return;
+  var emailEl=document.getElementById('editAuthEmail');
+  var mainEmail=document.getElementById('authEmail');
+  if(emailEl&&!emailEl.value&&mainEmail&&mainEmail.value) emailEl.value=mainEmail.value;
+  setEditAuthMsg('');
+  modal.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  setTimeout(function(){
+    var target=(emailEl&&emailEl.value)?document.getElementById('editAuthPassword'):emailEl;
+    if(target) target.focus();
+  },30);
+}
+function closeEditAuthModal(keepPending){
+  var modal=document.getElementById('editAuthModal');
+  if(modal) modal.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  var pw=document.getElementById('editAuthPassword');
+  if(pw) pw.value='';
+  if(!keepPending){
+    pendingEditAfterAuth=false;
+    var btn=document.getElementById('toggleEditBtn');
+    if(btn) btn.focus();
+  }
+}
+function syncSaveBtn(){
+  /* 調機記錄不用登入，儲存按鈕永遠可用（儲存進行中除外） */
+  var btn=document.getElementById('saveRecBtn');
+  if(!btn) return;
+  if(btn.textContent.indexOf('正在')>=0) return;
+  btn.disabled=false;
+  btn.textContent=(typeof editingIdx!=='undefined'&&editingIdx!==null)?'✓ 更新這筆記錄':'儲存這筆記錄';
+}
+function updateAuthUI(){
+  var loggedIn=!!authSession;
+  document.getElementById('authLoggedOut').classList.toggle('hidden',loggedIn);
+  document.getElementById('authLoggedIn').classList.toggle('hidden',!loggedIn);
+  var retryWrap=document.getElementById('authRetryWrap');
+  if(retryWrap) retryWrap.classList.toggle('hidden',!(loggedIn&&pendingNetworkRetry));
+  var roleEl=document.getElementById('authRoleText');
+  if(roleEl) roleEl.textContent=isAdminSession()
+    ?'管理者帳號：你可以點頁面上方的「編輯全部內容」修改 DIN 表等內容，修改會自動保存到雲端，所有人打開都看得到。調機記錄與問題重點記錄欄是共用的，不用登入任何人都可以編輯。登入一次後，這台裝置會保持登入，不用每次輸入密碼；換裝置或換瀏覽器才需要再登入一次。'
+    :'閱讀模式：僅管理者可修改，你目前為閱讀模式。可以查看管理者保存的內容；調機記錄與問題重點記錄欄是共用的，不用登入任何人都可以編輯。登入一次後，這台裝置會保持登入，不用每次輸入密碼；換裝置或換瀏覽器才需要再登入一次。';
+  /* 調機記錄開放共用：下載與全部刪除不因登入狀態鎖定 */
+  document.getElementById('downloadRec').disabled=false;
+  var clearBtn=document.getElementById('clearAllRec');
+  clearBtn.disabled=false;
+  if(!loggedIn){ clearAllArmed=false; clearTimeout(clearAllTimer); clearBtn.textContent='🗑 刪除全部記錄'; }
+  syncSaveBtn();
+  syncEditAuthButton();
+}
+function handleSessionExpired(){
+  clearSession();
+  /* 調機記錄不用登入：登入過期不清空、不鎖定共用記錄清單 */
+  if(typeof editMode!=='undefined'&&editMode) disableEditMode();
+  updateAuthUI(); renderRecords();
+  /* 登入過期不還原預設：繼續顯示管理者保存的內容（唯讀）；尚未保存的修改先保留在頁面 */
+  if(contentDirty){ setContentStatus('⚠ 登入已過期，尚未保存的內容修改還保留在這個頁面。請重新以管理者帳號登入，修改會再保存到雲端。','error'); }
+  else setContentStatus('👀 登入已過期，繼續顯示管理者保存的內容（唯讀）；僅管理者可修改。','error');
+  setAuthMsg('登入已過期，請重新登入。','error');
+  setCloudStatus('登入已過期；管理者保存的內容仍可閱讀，調機記錄與問題重點記錄欄不用登入，仍可查看與編輯共用記錄。');
+}
+function mapAuthError(data,status){
+  var raw=((data&&(data.msg||data.message||data.error_description||data.error||data.code))||'').toString().toLowerCase();
+  if(raw.indexOf('already registered')>=0||raw.indexOf('already exists')>=0||raw.indexOf('user_already_exists')>=0) return '這個信箱已經註冊過了，請直接登入。';
+  if(raw.indexOf('invalid login credentials')>=0||raw.indexOf('invalid_grant')>=0) return '登入失敗。如果這是你第一次使用，請按『註冊新帳號』；已註冊過請確認信箱和密碼。';
+  if(raw.indexOf('password')>=0&&(raw.indexOf('at least')>=0||raw.indexOf('weak')>=0)) return '密碼至少需要 6 碼，請換一組較長的密碼。';
+  if(raw.indexOf('email not confirmed')>=0) return '這個信箱還沒完成確認，請先到信箱點確認連結後再登入。';
+  if(status===429||raw.indexOf('rate limit')>=0||raw.indexOf('too many')>=0) return '嘗試次數太多了，請稍等一下再試。';
+  if(raw.indexOf('signup')>=0&&raw.indexOf('disabled')>=0) return '目前暫時不能註冊新帳號，請稍後再試。';
+  if(raw.indexOf('invalid email')>=0||raw.indexOf('unable to validate email')>=0||raw.indexOf('email address is invalid')>=0) return '信箱格式不正確，請檢查後再試。';
+  if(status>=500) return '網路連線失敗，請檢查網路後稍後再試。';
+  return '操作失敗，請稍後再試一次。';
+}
+function authPost(path,body,accessToken){
+  var headers={'apikey':SB_ANON_KEY,'Content-Type':'application/json'};
+  if(accessToken) headers['Authorization']='Bearer '+accessToken;
+  return fetchWithTimeout(SB_URL+path,{method:'POST',headers:headers,body:body?JSON.stringify(body):undefined},15000).then(function(res){
+    return res.text().then(function(t){
+      var data=null; try{ data=t?JSON.parse(t):null; }catch(e){}
+      if(!res.ok){
+        var err=new Error(mapAuthError(data,res.status));
+        err.isAuthMsg=true; err.status=res.status;
+        err.raw=(t||'').toLowerCase();
+        throw err;
+      }
+      return data;
+    });
+  },function(){
+    /* fetch 失敗／逾時：標記為網路錯誤，呼叫端絕不可因此登出 */
+    var err=new Error('網路連線失敗，請檢查網路後稍後再試。');
+    err.isAuthMsg=true; err.isNetwork=true;
+    throw err;
+  });
+}
+function refreshSession(){
+  if(refreshPromise) return refreshPromise;
+  if(!authSession) return Promise.reject(new Error('尚未登入'));
+  if(!authSession.refresh_token){
+    var noRt=new Error('invalid_grant'); noRt.status=401; noRt.raw='invalid_grant';
+    handleSessionExpired();
+    return Promise.reject(noRt);
+  }
+  var rt=authSession.refresh_token; var em=authSession.email;
+  refreshPromise=authPost('/auth/v1/token?grant_type=refresh_token',{refresh_token:rt}).then(function(data){
+    if(!data||!data.access_token){ var e=new Error('網路連線失敗，請檢查網路後稍後再試。'); e.isNetwork=true; throw e; }
+    if(!authSession||authSession.refresh_token!==rt){ var e2=new Error('session changed'); e2.sessionChanged=true; throw e2; }
+    /* saveSession 會把輪替後的新 refresh_token 存回 localStorage 並排程下一次自動更新 */
+    saveSession(data,(data.user&&data.user.email)||em);
+    updateAuthUI();
+    return authSession;
+  }).catch(function(err){
+    /* 登入狀態已被使用者登出或換帳號：不要動新的 session */
+    if(err&&err.sessionChanged) throw err;
+    if(!authSession||authSession.refresh_token!==rt) throw err;
+    if(isInvalidGrantError(err)){
+      /* 唯一會自動清除 session 的情況：Auth 明確回覆 refresh_token 無效／已撤銷 */
+      handleSessionExpired();
+    }else if(isTransientError(err)){
+      /* 網路連線失敗／逾時／5xx：保持登入，顯示提示與重試按鈕 */
+      showNetworkRetry();
+    }
+    throw err;
+  }).then(function(sess){ refreshPromise=null; return sess; },function(err){ refreshPromise=null; throw err; });
+  return refreshPromise;
+}
+/* 重試：先用 refresh_token 更新 session，成功後自動重新載入調機記錄與自定義內容 */
+function retryConnection(){
+  if(retryingConnection) return Promise.resolve(false);
+  if(!authSession){
+    /* 未登入：調機記錄開放共用、管理者內容公開唯讀，直接重新載入兩者即可 */
+    retryingConnection=true;
+    return Promise.all([loadRecords(),loadProblemRecords(),loadContentEdits()]).then(function(){ retryingConnection=false; return true; });
+  }
+  retryingConnection=true;
+  var btn=document.getElementById('authRetryBtn');
+  if(btn){ btn.disabled=true; btn.textContent='正在重試…'; }
+  setAuthMsg('☁️ 正在重新連線，恢復你的登入狀態…');
+  return refreshSession().then(function(){
+    updateAuthUI();
+    return Promise.all([loadRecords(),loadProblemRecords(),loadContentEdits()]);
+  }).then(function(){
+    retryingConnection=false;
+    if(btn){ btn.disabled=false; btn.textContent='重試連線'; }
+    if(authSession&&!recordsError&&!probError&&!contentLoadFailed){
+      hideNetworkRetry();
+      setAuthMsg('✓ 已重新連線，保持登入中。','ok');
+      return true;
+    }
+    if(authSession) showNetworkRetry();
+    return false;
+  }).catch(function(err){
+    retryingConnection=false;
+    if(btn){ btn.disabled=false; btn.textContent='重試連線'; }
+    if(authSession&&isTransientError(err)) showNetworkRetry();
+    return false;
+  });
+}
+function authCreds(fromModal){
+  var email=normalizeEmail(document.getElementById(fromModal?'editAuthEmail':'authEmail').value);
+  var password=document.getElementById(fromModal?'editAuthPassword':'authPassword').value;
+  var showMsg=fromModal?setEditAuthMsg:setAuthMsg;
+  /* 任何信箱都可以註冊登入閱讀，不擋其他信箱；只有編輯模式與內容保存認管理者帳號 */
+  if(!email||email.indexOf('@')<1||email.indexOf('.')<0){ showMsg('請輸入正確的電子信箱。','error'); return null; }
+  if(!password||password.length<6){ showMsg('密碼至少需要 6 碼。','error'); return null; }
+  return {email:email,password:password};
+}
+function setAuthBusy(busy,loginText,registerText){
+  var pairs=[['loginBtn','registerBtn'],['editAuthLoginBtn','editAuthRegisterBtn']];
+  pairs.forEach(function(pair){
+    var lb=document.getElementById(pair[0]); var rb=document.getElementById(pair[1]);
+    if(lb){ lb.disabled=busy; lb.textContent=loginText||'已有帳號登入'; }
+    if(rb){ rb.disabled=busy; rb.textContent=registerText||'第一次使用？註冊新帳號'; }
+  });
+  var cancel=document.getElementById('editAuthCancelBtn');
+  if(cancel) cancel.disabled=busy;
+}
+function onAuthSuccess(data,email,verb){
+  var sessionEmail=(data&&data.user&&data.user.email)||email;
+  saveSession(data,sessionEmail);
+  hideNetworkRetry(); contentLoadFailed=false; recordsError='';
+  document.getElementById('authPassword').value='';
+  var modalPw=document.getElementById('editAuthPassword');
+  if(modalPw) modalPw.value='';
+  setAuthBusy(false);
+  updateAuthUI();
+  var admin=isAdminSession();
+  setAuthMsg(admin
+    ?'✓ '+verb+'成功，你是管理者，可以編輯全部內容，正在載入管理者保存的內容修改…（調機記錄、問題重點記錄欄不用登入）'
+    :'✓ '+verb+'成功，你目前為閱讀模式：僅管理者可修改。正在載入管理者保存的內容…（調機記錄、問題重點記錄欄不用登入）','ok');
+  loadRecords();
+  loadProblemRecords();
+  loadContentEdits();
+  /* 從「編輯全部內容」跳出的登入視窗登入／註冊成功：
+     管理者自動進入編輯模式；其他帳號顯示閱讀模式提示，不進入編輯 */
+  if(pendingEditAfterAuth){
+    pendingEditAfterAuth=false;
+    closeEditAuthModal(true);
+    if(admin){
+      enableEditMode();
+    }else{
+      setContentStatus('僅管理者可修改，你目前為閱讀模式','error');
+      setAuthMsg('僅管理者可修改，你目前為閱讀模式','error');
+    }
+    document.getElementById('editBar').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+function doLogin(fromModal){
+  var creds=authCreds(fromModal); if(!creds) return;
+  setAuthBusy(true,'正在登入…');
+  if(fromModal) setEditAuthMsg(''); else setAuthMsg('');
+  authPost('/auth/v1/token?grant_type=password',creds).then(function(data){
+    if(!data||!data.access_token) throw new Error('登入失敗，請稍後再試一次。');
+    onAuthSuccess(data,creds.email,'登入');
+  }).catch(function(err){
+    setAuthBusy(false);
+    var msg=err&&err.isAuthMsg?err.message:'登入失敗，請稍後再試一次。';
+    /* 登入失敗：留在登入視窗顯示繁體中文錯誤，不進入編輯模式 */
+    if(fromModal) setEditAuthMsg(msg,'error'); else setAuthMsg(msg,'error');
+  });
+}
+function doRegister(fromModal){
+  var creds=authCreds(fromModal); if(!creds) return;
+  setAuthBusy(true,'已有帳號登入','正在註冊…');
+  if(fromModal) setEditAuthMsg(''); else setAuthMsg('');
+  authPost('/auth/v1/signup',creds).then(function(data){
+    if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
+      throw new Error('這個信箱已經註冊過了，請直接登入。');
+    }
+    if(data&&data.access_token){ onAuthSuccess(data,creds.email,'註冊'); return null; }
+    /* 註冊回傳沒有 session 時，立刻用同帳密登入 */
+    return authPost('/auth/v1/token?grant_type=password',creds).then(function(loginData){
+      if(!loginData||!loginData.access_token) throw new Error('註冊成功，但需要先到信箱完成確認後再登入。');
+      onAuthSuccess(loginData,creds.email,'註冊');
+    });
+  }).catch(function(err){
+    setAuthBusy(false);
+    var msg=err&&err.message?err.message:'註冊失敗，請稍後再試一次。';
+    if(fromModal) setEditAuthMsg(msg,'error'); else setAuthMsg(msg,'error');
+  });
+}
+function doLogout(){
+  var token=authSession&&authSession.access_token;
+  var finish=function(){
+    clearSession();
+    /* 登出不清空、不鎖定調機記錄：共用記錄仍可查看與編輯 */
+    /* 登出時若正在編輯模式，自動退出編輯；不還原預設，繼續顯示管理者保存的內容（唯讀） */
+    if(typeof editMode!=='undefined'&&editMode) disableEditMode();
+    pendingEditAfterAuth=false;
+    closeEditAuthModal(true);
+    updateAuthUI(); renderRecords();
+    setContentStatus('👀 已登出，繼續顯示管理者保存的內容（唯讀）；僅管理者可修改。');
+    setAuthMsg('已登出。管理者保存的內容仍可閱讀；調機記錄與問題重點記錄欄不用登入，任何人都可以編輯；編輯全部內容僅管理者可修改。','ok');
+    setCloudStatus('☁️ 已登出。調機記錄不用登入，目前共 '+records.length+' 筆共用記錄，仍可查看、新增、編輯、刪除；問題重點記錄欄在第 8 區，同樣不用登入。');
+  };
+  if(!token){ finish(); return; }
+  var btn=document.getElementById('logoutBtn'); btn.disabled=true; btn.textContent='正在登出…';
+  authPost('/auth/v1/logout',null,token).then(function(){ btn.disabled=false; btn.textContent='登出'; finish(); },function(){ btn.disabled=false; btn.textContent='登出'; finish(); });
+}
+document.getElementById('authForm').addEventListener('submit',function(e){ e.preventDefault(); doLogin(false); });
+document.getElementById('registerBtn').addEventListener('click',function(){ doRegister(false); });
+document.getElementById('editAuthForm').addEventListener('submit',function(e){ e.preventDefault(); doLogin(true); });
+document.getElementById('editAuthRegisterBtn').addEventListener('click',function(){ doRegister(true); });
+/* 取消登入（按取消、點視窗外、按 Esc）：關閉視窗，不進入編輯模式 */
+document.getElementById('editAuthCancelBtn').addEventListener('click',function(){ closeEditAuthModal(false); });
+document.getElementById('editAuthModal').addEventListener('click',function(e){ if(e.target===this) closeEditAuthModal(false); });
+document.addEventListener('keydown',function(e){
+  var modal=document.getElementById('editAuthModal');
+  if(e.key==='Escape'&&modal&&!modal.classList.contains('hidden')) closeEditAuthModal(false);
+});
+document.getElementById('logoutBtn').addEventListener('click',doLogout);
+document.getElementById('authRetryBtn').addEventListener('click',retryConnection);
+/* 網路恢復時自動重試；回到頁面時若 token 快過期就先自動更新 */
+window.addEventListener('online',function(){ if(authSession&&pendingNetworkRetry) retryConnection(); else { if(recordsError) loadRecords(); if(probError) loadProblemRecords(); } });
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState!=='visible'||!authSession||!authSession.refresh_token) return;
+  if(pendingNetworkRetry){ retryConnection(); return; }
+  if(authSession.expires_at&&authSession.expires_at-Date.now()<5*60*1000) refreshSession().catch(function(){});
+});
+function initAuth(){
+  /* 調機記錄與問題重點記錄欄不用登入：頁面載入自動讀取雲端共用的一份 */
+  loadRecords();
+  loadProblemRecords();
+  /* 管理者自定義內容所有人可讀：不論登入與否，頁面載入就用 anon key 讀取並套用顯示 */
+  loadContentEdits();
+  var stored=null;
+  try{ stored=JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); }catch(e){}
+  if(stored&&stored.refresh_token){
+    /* 登入一次就保持登入：先顯示已登入帳號，不論 access_token 是否過期，
+       都先用 localStorage 裡的 refresh_token 更新 session，再載入記錄與自定義內容 */
+    authSession=stored;
+    updateAuthUI();
+    refreshSession().then(function(){
+      updateAuthUI();
+      loadContentEdits();
+    }).catch(function(err){
+      if(!authSession){
+        /* refresh_token 已被 Auth 明確判定無效，refreshSession 已清除 session 並回到登入畫面；共用調機記錄不受影響 */
+        renderRecords();
+        return;
+      }
+      /* 網路連線失敗：絕不登出。保持顯示已登入帳號，提示並提供重試；調機記錄由 loadRecords 自己處理 */
+      contentLoadFailed=true;
+      updateAuthUI(); renderRecords();
+      showNetworkRetry();
+      setContentStatus('⚠ '+NETWORK_KEEP_LOGIN_MSG+'（重試在第 7 區登入區）。頁面先顯示目前內容。','error');
+    });
+  }else if(stored&&stored.access_token&&stored.expires_at&&stored.expires_at>Date.now()){
+    /* 舊版 session 沒有 refresh_token 但 access_token 還有效：先照常使用 */
+    authSession=stored;
+    updateAuthUI();
+    loadContentEdits();
+  }else{
+    if(stored){ try{ localStorage.removeItem(SESSION_KEY); }catch(e){} }
+    authSession=null;
+    updateAuthUI(); renderRecords();
+  }
+}
+function addStation(data){ stationCount++; var div=document.createElement('div'); div.className='station-row'; div.innerHTML='<div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><label>工位</label><input type="text" class="st-name"></div><div><label>模具 / 沖頭</label><input type="text" class="st-die" placeholder="例：聚料模 / ⌀12 沖頭"></div><div><label>設定值</label><input type="text" class="st-set" placeholder="例：沖程、頂出 mm"></div><div><label>重點 / 注意事項</label><input type="text" class="st-note" placeholder="例：注意頭下裂紋"></div></div><div class="btn-row"><button type="button" class="btn secondary st-del">移除此工位</button></div>'; div.querySelector('.st-name').value=(data&&data.name)?data.name:('第 '+stationCount+' 站'); div.querySelector('.st-die').value=(data&&data.die)?data.die:''; div.querySelector('.st-set').value=(data&&data.set)?data.set:''; div.querySelector('.st-note').value=(data&&data.note)?data.note:''; div.querySelector('.st-del').addEventListener('click',function(){div.remove()}); document.getElementById('stationList').appendChild(div); }
+document.getElementById('addStation').addEventListener('click',function(){addStation()});
+for(var s=0;s<3;s++) addStation();
+document.getElementById('fDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('fillDemo').addEventListener('click',function(){
+  document.getElementById('fMachine').value='6S-150T（範例）'; document.getElementById('fProduct').value='六角頭螺栓 M10×30（範例）'; document.getElementById('fMaterial').value='SWRCH45K ⌀10.5'; document.getElementById('fSpm').value='80'; document.getElementById('fFeed').value='34.0'; document.getElementById('fCut').value='剪模新研磨，夾爪無打滑'; document.getElementById('fLube').value='D-M10-01（範例）'; document.getElementById('fPunchPosition').value='12.5 mm（範例）'; document.getElementById('fNotes').value='第 3 站頭下 R 易裂，先低速試打 50 支確認再量產。';
+  document.getElementById('stationList').innerHTML=''; stationCount=0;
+  addStation({name:'第 1 站',die:'剪斷＋整形模',set:'送料 34.0 mm',note:'切口不可斜、無毛邊'});
+  addStation({name:'第 2 站',die:'聚料模',set:'聚料長度對 L/D≈2.1',note:'不可彎曲、偏心'});
+  addStation({name:'第 3 站',die:'預鐓模',set:'頭下 R 放大',note:'重點看頭下裂紋'});
+  addStation({name:'第 4 站',die:'六角成形模',set:'對邊 17 公差內',note:'六角充填要飽滿'});
+});
+var editingIdx=null;
+function renderRecords(){ var q=(document.getElementById('recSearch').value||'').toLowerCase(); var list=document.getElementById('recordList'); var shown=records.filter(function(r){ return !q || (r.product+r.machine+r.material+r.notes+(r.lube||'')+(r.punchPosition||'')).toLowerCase().indexOf(q)>=0; }); if(recordsLoading){ list.innerHTML='<p class="note">☁️ 正在從雲端載入調機記錄，請稍候…</p>'; return; } if(recordsError && !records.length){ list.innerHTML='<p class="note" style="color:var(--warn);font-weight:800">'+esc(recordsError)+'</p><div class="btn-row"><button type="button" class="btn secondary" onclick="retryConnection()">重試連線</button></div>'; return; } if(!records.length){ list.innerHTML='<p class="note">雲端還沒有記錄。先在上面填一筆，按「儲存這筆記錄」就會存到雲端並出現在這裡。</p>'; return; } if(!shown.length){ list.innerHTML='<p class="note">沒有符合搜尋的記錄。</p>'; return; } list.innerHTML=shown.map(function(r){ var idx=records.indexOf(r); var sts=(r.stations||[]).map(function(s){return '<tr><td>'+esc(s.name)+'</td><td>'+esc(s.die)+'</td><td>'+esc(s.set)+'</td><td>'+esc(s.note)+'</td></tr>'}).join(''); var isEd=editingIdx===idx; return '<div class="record-item" style="'+(isEd?'border-color:var(--accent2);border-width:2px':'')+'"><h4>'+esc(r.product||'（未填產品）')+' <span class="badge">'+esc(r.date)+'</span>'+(r.machine?'<span class="badge o">'+esc(r.machine)+'</span>':'')+(isEd?'<span class="badge" style="background:var(--warn)">編輯中</span>':'')+'</h4><p style="margin:4px 0" class="mono">材料：'+esc(r.material||'—')+' ・ SPM：'+esc(r.spm||'—')+' ・ 送料：'+esc(r.feed||'—')+' ・ 調機：'+esc(r.person||'—')+'<br>剪斷/夾持：'+esc(r.cut||'—')+' ・ 模具編號：'+esc(r.lube||'—')+' ・ 沖頭位置：'+esc(r.punchPosition||'—')+'</p><div class="table-wrap"><table><tr><th>工位</th><th>模具/沖頭</th><th>設定值</th><th>重點</th></tr>'+sts+'</table></div>'+(r.notes?'<p style="margin:8px 0 0"><b>注意事項：</b>'+esc(r.notes)+'</p>':'')+'<div class="btn-row"><button type="button" class="btn" onclick="editRec('+idx+')">✏️ 編輯這筆</button><button type="button" class="btn danger" onclick="delRec('+idx+')">🗑 刪除這筆</button><button type="button" class="btn secondary" onclick="copyRec('+idx+')">複製這筆</button></div></div>'; }).join(''); }
+function esc(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function delRec(i){
+  var r=records[i]; if(!r) return;
+  if(!r.id){ setCloudStatus('⚠ 這筆記錄沒有雲端編號，無法刪除，請重新載入後再試。',true); return; }
+  setCloudStatus('☁️ 正在從雲端刪除這筆記錄…');
+  sbFetch('?id=eq.'+encodeURIComponent(r.id),{method:'DELETE'}).then(function(){
+    if(editingIdx===i){ cancelEditRec(); } else if(editingIdx!==null && i<editingIdx){ editingIdx--; }
+    records.splice(i,1); recordsError='';
+    setCloudStatus('☁️ 已從雲端刪除這筆記錄，目前共 '+records.length+' 筆。');
+    renderRecords();
+  }).catch(function(){
+    setCloudStatus(failMsg('⚠ 刪除失敗：這筆記錄還在雲端，沒有刪掉。請檢查網路後再試一次。'),true);
+  });
+}
+function copyRec(i){
+  var r=records[i]; if(!r) return;
+  var obj=JSON.parse(JSON.stringify(r)); delete obj.id;
+  setCloudStatus('☁️ 正在把複製的記錄存到雲端…');
+  sbFetch('',{method:'POST',prefer:'return=representation',body:recordBody(obj)}).then(function(rows){
+    var saved=(rows&&rows[0])?normalizeRow(rows[0]):obj;
+    records.unshift(saved); recordsError='';
+    if(editingIdx!==null) editingIdx++;
+    setCloudStatus('☁️ 已複製並存到雲端，目前共 '+records.length+' 筆。');
+    renderRecords();
+    window.scrollTo({top:document.getElementById('recordList').offsetTop-80,behavior:'smooth'});
+  }).catch(function(){
+    setCloudStatus(failMsg('⚠ 複製失敗：複製的那筆沒有存到雲端。請檢查網路後再試一次。'),true);
+  });
+}
+function editRec(i){ var r=records[i]; if(!r) return; editingIdx=i; document.getElementById('fDate').value=r.date||''; document.getElementById('fMachine').value=r.machine||''; document.getElementById('fProduct').value=r.product||''; document.getElementById('fMaterial').value=r.material||''; document.getElementById('fPerson').value=r.person||''; document.getElementById('fSpm').value=r.spm||''; document.getElementById('fFeed').value=r.feed||''; document.getElementById('fCut').value=r.cut||''; document.getElementById('fLube').value=r.lube||''; document.getElementById('fPunchPosition').value=r.punchPosition||''; document.getElementById('fNotes').value=r.notes||''; document.getElementById('stationList').innerHTML=''; stationCount=0; if(r.stations&&r.stations.length){ r.stations.forEach(function(s){ addStation(s); }); } else { addStation(); } document.getElementById('saveRecBtn').textContent='✓ 更新這筆記錄'; document.getElementById('cancelEditRecBtn').classList.remove('hidden'); document.getElementById('editingNotice').classList.remove('hidden'); renderRecords(); document.getElementById('setupForm').scrollIntoView({behavior:'smooth',block:'start'}); }
+function cancelEditRec(){ editingIdx=null; document.getElementById('saveRecBtn').textContent='儲存這筆記錄'; document.getElementById('cancelEditRecBtn').classList.add('hidden'); document.getElementById('editingNotice').classList.add('hidden'); }
+document.getElementById('cancelEditRecBtn').addEventListener('click',function(){ cancelEditRec(); renderRecords(); });
+document.getElementById('recSearch').addEventListener('input',renderRecords);
+document.getElementById('setupForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var btn=document.getElementById('saveRecBtn');
+  if(btn.disabled) return;
+  var sts=[]; document.querySelectorAll('#stationList .station-row').forEach(function(row){ sts.push({name:row.querySelector('.st-name').value, die:row.querySelector('.st-die').value, set:row.querySelector('.st-set').value, note:row.querySelector('.st-note').value}); });
+  var obj={date:document.getElementById('fDate').value, machine:document.getElementById('fMachine').value, product:document.getElementById('fProduct').value, material:document.getElementById('fMaterial').value, person:document.getElementById('fPerson').value, spm:document.getElementById('fSpm').value, feed:document.getElementById('fFeed').value, cut:document.getElementById('fCut').value, lube:document.getElementById('fLube').value, punchPosition:document.getElementById('fPunchPosition').value, notes:document.getElementById('fNotes').value, stations:sts};
+  var wasEdit=editingIdx!==null;
+  var editId=wasEdit&&records[editingIdx]?records[editingIdx].id:null;
+  if(wasEdit && !editId){ setCloudStatus('⚠ 這筆記錄沒有雲端編號，無法更新，請重新載入後再編輯。表單內容還在，沒有遺失。',true); return; }
+  btn.disabled=true; btn.textContent=wasEdit?'☁️ 正在更新到雲端…':'☁️ 正在儲存到雲端…';
+  setCloudStatus(wasEdit?'☁️ 正在把修改更新到雲端…':'☁️ 正在把這筆記錄儲存到雲端…');
+  var req=wasEdit
+    ? sbFetch('?id=eq.'+encodeURIComponent(editId),{method:'PATCH',prefer:'return=representation',body:recordBody(obj)})
+    : sbFetch('',{method:'POST',prefer:'return=representation',body:recordBody(obj)});
+  req.then(function(rows){
+    var saved=(rows&&rows[0])?normalizeRow(rows[0]):Object.assign({},obj,{id:editId});
+    if(wasEdit){ records[editingIdx]=saved; } else { records.unshift(saved); }
+    recordsError=''; recordsLoading=false;
+    cancelEditRec(); renderRecords();
+    setCloudStatus(wasEdit?'☁️ 已更新到雲端，重新整理或換裝置都會看到新內容。':'☁️ 已儲存到雲端，目前共 '+records.length+' 筆，重新整理或換裝置都還在。');
+    document.getElementById('recordList').scrollIntoView({behavior:'smooth',block:'start'});
+    btn.disabled=false; btn.textContent=wasEdit?'✓ 已更新到雲端':'✓ 已儲存到雲端，在下方清單';
+    setTimeout(function(){ if(!btn.disabled) btn.textContent='儲存這筆記錄'; syncSaveBtn(); },2600);
+  }).catch(function(){
+    btn.disabled=false; btn.textContent=wasEdit?'✓ 更新這筆記錄':'儲存這筆記錄'; syncSaveBtn();
+    setCloudStatus(failMsg('⚠ 儲存失敗：這筆記錄沒有存到雲端。表單內容還保留著，請檢查網路後再按一次儲存。'),true);
+  });
+});
+var clearAllArmed=false; var clearAllTimer=null;
+document.getElementById('clearAllRec').addEventListener('click',function(){
+  var b=this;
+  if(!records.length){ setCloudStatus('☁️ 雲端目前沒有記錄，不需要刪除。'); return; }
+  if(!clearAllArmed){
+    clearAllArmed=true; b.textContent='⚠ 確定刪除雲端全部 '+records.length+' 筆？再按一次確認';
+    setCloudStatus('⚠ 這會刪除雲端全部調機記錄，刪了就救不回來。確定要刪，請再按一次「刪除全部記錄」；不刪就不要按，幾秒後會自動取消。',true);
+    clearTimeout(clearAllTimer);
+    clearAllTimer=setTimeout(function(){ clearAllArmed=false; b.textContent='🗑 刪除全部記錄'; },6000);
+    return;
+  }
+  clearTimeout(clearAllTimer); clearAllArmed=false; b.disabled=true; b.textContent='☁️ 正在刪除雲端全部記錄…';
+  setCloudStatus('☁️ 正在刪除雲端全部調機記錄…');
+  sbFetch('?id=not.is.null',{method:'DELETE'}).then(function(){
+    records=[]; recordsError=''; cancelEditRec(); renderRecords();
+    setCloudStatus('☁️ 已刪除雲端全部調機記錄。');
+    b.disabled=false; b.textContent='✓ 已全部刪除';
+    setTimeout(function(){ b.textContent='🗑 刪除全部記錄'; },2000);
+  }).catch(function(){
+    b.disabled=false; b.textContent='🗑 刪除全部記錄';
+    setCloudStatus(failMsg('⚠ 全部刪除失敗：雲端記錄還在，沒有刪掉。請檢查網路後再試一次。'),true);
+  });
+});
+document.getElementById('downloadRec').addEventListener('click',function(){ if(!records.length){ setCloudStatus('☁️ 目前沒有記錄可以下載。'); return; } var txt=records.map(function(r){ var lines=['日期：'+r.date+'　機台：'+r.machine,'產品：'+r.product+'　材料：'+r.material+'　SPM：'+r.spm+'　調機：'+r.person,'送料：'+r.feed+'　剪斷/夾持：'+r.cut+'　模具編號：'+r.lube+'　沖頭位置：'+(r.punchPosition||'')]; (r.stations||[]).forEach(function(s){ lines.push('  '+s.name+'｜模具：'+s.die+'｜設定：'+s.set+'｜重點：'+s.note); }); lines.push('注意事項：'+(r.notes||'—')); return lines.join('\n'); }).join('\n\n------------------------------\n\n'); var blob=new Blob(['多工位冷鍛調機記錄\n\n'+txt],{type:'text/plain;charset=utf-8'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='冷鍛調機記錄.txt'; a.click(); URL.revokeObjectURL(a.href); });
+
+/* ---------- 問題重點記錄欄（Supabase 雲端保存，開放共用、不用登入） ----------
+   表 lengduan_problem_records：id / payload(jsonb) / created_at / updated_at。
+   所有表單欄位存 payload，更新時另帶 updated_at。清單最新在前。 */
+var probRecords=[]; var probLoading=true; var probError='';
+var probEditingIdx=null; var probDeleteArmedIdx=null; var probDeleteTimer=null;
+function setProbStatus(msg,isError,showRetry){
+  var el=document.getElementById('probCloudStatus');
+  if(el){ el.textContent=msg||''; el.style.color=isError?'var(--warn)':''; el.style.fontWeight=isError?'800':''; }
+  var wrap=document.getElementById('probRetryWrap');
+  if(wrap) wrap.classList.toggle('hidden',!showRetry);
+}
+function probToday(){
+  var d=new Date(); var pad=function(n){ return (n<10?'0':'')+n; };
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function normalizeProblemRow(row){
+  var p=(row&&row.payload&&typeof row.payload==='object')?row.payload:{};
+  var mp=p.machineProduct||'';
+  if(!mp&&(p.machine||p.product)) mp=(p.machine||'')+((p.machine&&p.product)?' / ':'')+(p.product||'');
+  return {
+    id:row?row.id:null,
+    date:p.date||(row&&row.created_at?String(row.created_at).slice(0,10):''),
+    machineProduct:mp,
+    problem:p.problem||'', solution:p.solution||'', person:p.person||''
+  };
+}
+function problemBody(obj,isUpdate){
+  var b={payload:obj};
+  if(isUpdate) b.updated_at=new Date().toISOString();
+  return b;
+}
+function loadProblemRecords(){
+  /* 不用登入：頁面載入就自動讀取雲端共用的一份，最新在前 */
+  probLoading=true; probError='';
+  setProbStatus('☁️ 正在從雲端載入共用問題記錄…（不用登入）');
+  renderProblemRecords();
+  return probFetch('?select=*&order=created_at.desc').then(function(rows){
+    probRecords=(rows||[]).map(normalizeProblemRow);
+    probLoading=false; probError='';
+    setProbStatus('☁️ 已連上 Supabase 雲端，目前共 '+probRecords.length+' 筆共用問題記錄（不用登入，任何人都可以編輯），重新整理或換裝置都看得到同一份。');
+    if(authSession&&!contentLoadFailed&&!recordsError) hideNetworkRetry();
+    renderProblemRecords();
+    return true;
+  }).catch(function(err){
+    probLoading=false;
+    if(isTransientError(err)){
+      probError=authSession?NETWORK_KEEP_LOGIN_MSG+'（問題重點記錄欄）':'網路連線失敗，請檢查網路後按重試。';
+      if(authSession) showNetworkRetry();
+    }else{
+      probError='⚠ 雲端問題記錄載入失敗，請檢查網路後按重試。其他計算功能不受影響。';
+    }
+    setProbStatus(probError,true,true);
+    renderProblemRecords();
+    return false;
+  });
+}
+function renderProblemRecords(){
+  var q=(document.getElementById('probSearch').value||'').toLowerCase();
+  var list=document.getElementById('probRecordList');
+  var shown=probRecords.filter(function(r){
+    return !q || (r.date+' '+r.machineProduct+' '+r.problem+' '+r.solution+' '+r.person).toLowerCase().indexOf(q)>=0;
+  });
+  if(probLoading){ list.innerHTML='<p class="note">☁️ 正在從雲端載入問題記錄，請稍候…</p>'; return; }
+  if(probError && !probRecords.length){
+    list.innerHTML='<p class="note" style="color:var(--warn);font-weight:800">'+esc(probError)+'</p><div class="btn-row"><button type="button" class="btn secondary" onclick="loadProblemRecords()">重試連線</button></div>';
+    return;
+  }
+  if(!probRecords.length){ list.innerHTML='<p class="note">雲端還沒有問題記錄。先在上面填一筆，按「儲存這筆問題記錄」就會存到雲端並出現在這裡。</p>'; return; }
+  if(!shown.length){ list.innerHTML='<p class="note">沒有符合搜尋的問題記錄。</p>'; return; }
+  list.innerHTML=shown.map(function(r){
+    var idx=probRecords.indexOf(r);
+    var isEd=probEditingIdx===idx;
+    var armed=probDeleteArmedIdx===idx;
+    return '<div class="record-item" style="'+(isEd?'border-color:var(--accent2);border-width:2px':'')+'">'
+      +'<h4>'+esc(r.machineProduct||'（未填機台 / 產品）')+' <span class="badge">'+esc(r.date||'—')+'</span>'
+      +(r.person?'<span class="badge o">記錄：'+esc(r.person)+'</span>':'')
+      +(isEd?'<span class="badge" style="background:var(--warn)">編輯中</span>':'')+'</h4>'
+      +'<p style="margin:8px 0 0"><b>問題重點：</b></p><p class="prob-text" style="margin:2px 0 0">'+esc(r.problem||'—')+'</p>'
+      +'<p style="margin:10px 0 0"><b>處理方式：</b></p><p class="prob-text" style="margin:2px 0 0">'+esc(r.solution||'—')+'</p>'
+      +'<div class="btn-row"><button type="button" class="btn" onclick="editProbRec('+idx+')">✏️ 編輯這筆</button>'
+      +'<button type="button" class="btn danger" onclick="delProbRec('+idx+')">'+(armed?'⚠ 確定刪除？再按一次確認':'🗑 刪除這筆')+'</button>'
+      +'<button type="button" class="btn secondary" onclick="copyProbRec('+idx+')">複製這筆</button></div></div>';
+  }).join('');
+}
+function disarmProbDelete(){ probDeleteArmedIdx=null; clearTimeout(probDeleteTimer); probDeleteTimer=null; }
+function editProbRec(i){
+  var r=probRecords[i]; if(!r) return;
+  disarmProbDelete();
+  probEditingIdx=i;
+  document.getElementById('probDate').value=r.date||probToday();
+  document.getElementById('probMachineProduct').value=r.machineProduct||'';
+  document.getElementById('probProblem').value=r.problem||'';
+  document.getElementById('probSolution').value=r.solution||'';
+  document.getElementById('probPerson').value=r.person||'';
+  document.getElementById('saveProbBtn').textContent='✓ 更新這筆問題記錄';
+  document.getElementById('cancelEditProbBtn').classList.remove('hidden');
+  document.getElementById('probEditingNotice').classList.remove('hidden');
+  renderProblemRecords();
+  document.getElementById('problemForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function cancelEditProb(){
+  probEditingIdx=null;
+  document.getElementById('saveProbBtn').textContent='儲存這筆問題記錄';
+  document.getElementById('cancelEditProbBtn').classList.add('hidden');
+  document.getElementById('probEditingNotice').classList.add('hidden');
+}
+document.getElementById('cancelEditProbBtn').addEventListener('click',function(){ cancelEditProb(); renderProblemRecords(); });
+function delProbRec(i){
+  var r=probRecords[i]; if(!r) return;
+  if(probDeleteArmedIdx!==i){
+    /* 刪除需確認：先按一次變成確認狀態，6 秒內再按一次才真的刪 */
+    disarmProbDelete();
+    probDeleteArmedIdx=i;
+    renderProblemRecords();
+    setProbStatus('⚠ 這會從雲端刪除這筆問題記錄，刪了就救不回來。確定要刪，請再按一次該筆的「確定刪除？再按一次確認」；不刪就不要按，幾秒後會自動取消。',true);
+    probDeleteTimer=setTimeout(function(){ disarmProbDelete(); renderProblemRecords(); },6000);
+    return;
+  }
+  disarmProbDelete();
+  if(!r.id){ setProbStatus('⚠ 這筆問題記錄沒有雲端編號，無法刪除，請重新載入後再試。',true,true); renderProblemRecords(); return; }
+  setProbStatus('☁️ 正在從雲端刪除這筆問題記錄…');
+  probFetch('?id=eq.'+encodeURIComponent(r.id),{method:'DELETE'}).then(function(){
+    if(probEditingIdx===i){ cancelEditProb(); } else if(probEditingIdx!==null && i<probEditingIdx){ probEditingIdx--; }
+    probRecords.splice(i,1); probError='';
+    setProbStatus('☁️ 已從雲端刪除這筆問題記錄，目前共 '+probRecords.length+' 筆。');
+    renderProblemRecords();
+  }).catch(function(){
+    setProbStatus('⚠ 刪除失敗：這筆問題記錄還在雲端，沒有刪掉。請檢查網路後再試一次。',true);
+    renderProblemRecords();
+  });
+}
+function copyProbRec(i){
+  var r=probRecords[i]; if(!r) return;
+  disarmProbDelete();
+  var obj={date:r.date,machineProduct:r.machineProduct,problem:r.problem,solution:r.solution,person:r.person};
+  setProbStatus('☁️ 正在把複製的問題記錄存到雲端…');
+  probFetch('',{method:'POST',prefer:'return=representation',body:problemBody(obj,false)}).then(function(rows){
+    var saved=(rows&&rows[0])?normalizeProblemRow(rows[0]):obj;
+    probRecords.unshift(saved); probError='';
+    if(probEditingIdx!==null) probEditingIdx++;
+    setProbStatus('☁️ 已複製並存到雲端，目前共 '+probRecords.length+' 筆。');
+    renderProblemRecords();
+    document.getElementById('probRecordList').scrollIntoView({behavior:'smooth',block:'start'});
+  }).catch(function(){
+    setProbStatus('⚠ 複製失敗：複製的那筆沒有存到雲端。請檢查網路後再試一次。',true);
+  });
+}
+document.getElementById('probSearch').addEventListener('input',renderProblemRecords);
+document.getElementById('probRetryBtn').addEventListener('click',function(){ loadProblemRecords(); });
+document.getElementById('probDate').value=probToday();
+document.getElementById('problemForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var btn=document.getElementById('saveProbBtn');
+  if(btn.disabled) return;
+  var problem=document.getElementById('probProblem').value.trim();
+  if(!problem){
+    setProbStatus('⚠ 請先填寫「問題重點」再儲存。',true);
+    document.getElementById('probProblem').focus();
+    return;
+  }
+  var obj={
+    date:document.getElementById('probDate').value||probToday(),
+    machineProduct:document.getElementById('probMachineProduct').value.trim(),
+    problem:problem,
+    solution:document.getElementById('probSolution').value.trim(),
+    person:document.getElementById('probPerson').value.trim()
+  };
+  var wasEdit=probEditingIdx!==null;
+  var editId=wasEdit&&probRecords[probEditingIdx]?probRecords[probEditingIdx].id:null;
+  if(wasEdit && !editId){ setProbStatus('⚠ 這筆問題記錄沒有雲端編號，無法更新，請重新載入後再編輯。表單內容還在，沒有遺失。',true,true); return; }
+  disarmProbDelete();
+  btn.disabled=true; btn.textContent=wasEdit?'☁️ 正在更新到雲端…':'☁️ 正在儲存到雲端…';
+  setProbStatus(wasEdit?'☁️ 正在把修改更新到雲端…':'☁️ 正在把這筆問題記錄儲存到雲端…');
+  var req=wasEdit
+    ? probFetch('?id=eq.'+encodeURIComponent(editId),{method:'PATCH',prefer:'return=representation',body:problemBody(obj,true)})
+    : probFetch('',{method:'POST',prefer:'return=representation',body:problemBody(obj,false)});
+  req.then(function(rows){
+    var saved=(rows&&rows[0])?normalizeProblemRow(rows[0]):Object.assign({},obj,{id:editId});
+    if(wasEdit){ probRecords[probEditingIdx]=saved; } else { probRecords.unshift(saved); }
+    probError=''; probLoading=false;
+    cancelEditProb();
+    document.getElementById('probProblem').value='';
+    document.getElementById('probSolution').value='';
+    renderProblemRecords();
+    setProbStatus(wasEdit?'☁️ 已更新到雲端，重新整理或換裝置都會看到新內容。':'☁️ 已儲存到雲端，目前共 '+probRecords.length+' 筆，重新整理或換裝置都還在。');
+    document.getElementById('probRecordList').scrollIntoView({behavior:'smooth',block:'start'});
+    btn.disabled=false; btn.textContent=wasEdit?'✓ 已更新到雲端':'✓ 已儲存到雲端，在下方清單';
+    setTimeout(function(){ if(!btn.disabled) btn.textContent=(probEditingIdx!==null)?'✓ 更新這筆問題記錄':'儲存這筆問題記錄'; },2600);
+  }).catch(function(){
+    btn.disabled=false; btn.textContent=wasEdit?'✓ 更新這筆問題記錄':'儲存這筆問題記錄';
+    setProbStatus('⚠ 儲存失敗：這筆問題記錄沒有存到雲端。表單內容還保留著，請檢查網路後再按一次儲存。',true);
+  });
+});
+document.getElementById('probDownloadBtn').addEventListener('click',function(){
+  if(!probRecords.length){ setProbStatus('☁️ 目前沒有問題記錄可以下載。'); return; }
+  var txt=probRecords.map(function(r){
+    return ['日期：'+(r.date||'—')+'　機台編號 / 產品：'+(r.machineProduct||'—')+'　記錄人員：'+(r.person||'—'),
+      '問題重點：'+(r.problem||'—'),
+      '處理方式：'+(r.solution||'—')].join('\n');
+  }).join('\n\n------------------------------\n\n');
+  var blob=new Blob(['冷鍛問題重點記錄\n\n'+txt],{type:'text/plain;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='冷鍛問題重點記錄.txt'; a.click(); URL.revokeObjectURL(a.href);
+});
+
+/* ---------- 字體大小（固定日間模式） ---------- */
+(function(){
+  var root=document.documentElement;
+  root.setAttribute('data-theme','light');
+  var aaBtn=document.getElementById('aaToggle');
+  var aaMenu=document.getElementById('aaMenu');
+  var aaCurrent=document.getElementById('aaCurrent');
+  var labels={s:'小',m:'標準',l:'大',xl:'特大'};
+  root.setAttribute('data-font','m');
+  function closeAa(){ aaMenu.hidden=true; aaBtn.setAttribute('aria-expanded','false'); }
+  function openAa(){ aaMenu.hidden=false; aaBtn.setAttribute('aria-expanded','true'); }
+  aaBtn.addEventListener('click',function(e){ e.stopPropagation(); aaMenu.hidden ? openAa() : closeAa(); });
+  aaMenu.addEventListener('click',function(e){ e.stopPropagation(); });
+  document.addEventListener('click',function(){ if(!aaMenu.hidden) closeAa(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !aaMenu.hidden){ closeAa(); aaBtn.focus(); } });
+  aaMenu.querySelectorAll('.aa-opt').forEach(function(opt){
+    opt.addEventListener('click',function(){
+      var size=opt.getAttribute('data-font-size');
+      root.setAttribute('data-font',size);
+      aaCurrent.textContent=labels[size]||'標準';
+      aaMenu.querySelectorAll('.aa-opt').forEach(function(o){ var on=o===opt; o.classList.toggle('active',on); o.setAttribute('aria-checked', on ? 'true' : 'false'); });
+      closeAa(); aaBtn.focus();
+    });
+  });
+})();
+
+/* ---------- DIN 公差：內六角孔 M8–M32（只用 min/max）/ 英制方孔 1/4、3/8、1/2、3/4（只用 min/max，mm） ---------- */
+var HEX_TOL={
+  '8':{min:8.025,max:8.115},
+  '9':{min:9.025,max:9.115},
+  '10':{min:10.025,max:10.115},
+  '11':{min:11.032,max:11.175},
+  '12':{min:12.032,max:12.175},
+  '13':{min:13.032,max:13.175},
+  '14':{min:14.032,max:14.175},
+  '15':{min:15.050,max:15.230},
+  '16':{min:16.050,max:16.230},
+  '17':{min:17.050,max:17.230},
+  '18':{min:18.050,max:18.230},
+  '19':{min:19.065,max:19.275},
+  '20':{min:20.065,max:20.275},
+  '21':{min:21.065,max:21.275},
+  '22':{min:22.065,max:22.275},
+  '23':{min:23.065,max:23.275},
+  '24':{min:24.065,max:24.275},
+  '25':{min:25.065,max:25.305},
+  '26':{min:26.065,max:26.305},
+  '27':{min:27.065,max:27.305},
+  '28':{min:28.080,max:28.330},
+  '29':{min:29.080,max:29.330},
+  '30':{min:30.080,max:30.330},
+  '31':{min:31.080,max:31.330},
+  '32':{min:32.080,max:32.330}
+};
+var SQ_TOL={
+  '1/4':{min:6.426,max:6.553},
+  '3/8':{min:9.601,max:9.728},
+  '1/2':{min:12.776,max:12.903},
+  '3/4':{min:19.126,max:19.253}
+};
+function tolFmt(n){ return n.toFixed(3).replace(/0+$/,'').replace(/\.$/,'.0'); }
+function calcTolLookup(){
+  var hs=document.getElementById('tolHexSel'); var ss=document.getElementById('tolSqSel');
+  if(!hs||!ss) return;
+  var h=HEX_TOL[hs.value]; var q=SQ_TOL[ss.value];
+  if(h){ document.getElementById('tolHexResult').innerHTML='內六角 M'+hs.value+'：min <b>'+h.min.toFixed(3)+' mm</b> ・ max <b>'+h.max.toFixed(3)+' mm</b><div class="sub">實測值落在 min–max 之內即合格，其餘欄位不顯示、不判定。</div>'; }
+  else document.getElementById('tolHexResult').innerHTML='內六角孔：目前表 A 沒有可查詢的尺寸。請在編輯模式新增列（尺寸填如 M33、min／max 填數字），或恢復預設內容。';
+  if(q){ document.getElementById('tolSqResult').innerHTML='英制方孔 '+ss.value+'″：min <b>'+q.min.toFixed(3)+' mm</b> ・ max <b>'+q.max.toFixed(3)+' mm</b><div class="sub">實測值落在 min–max 之內即合格，其餘欄位不顯示、不判定。</div>'; }
+  else document.getElementById('tolSqResult').innerHTML='英制方孔：目前表 B 沒有可查詢的尺寸。請在編輯模式新增列（尺寸填如 5/8、min／max 填數字），或恢復預設內容。';
+}
+function tolKeyVal(k){
+  var t=String(k).trim();
+  if(t.indexOf('/')>=0){ var parts=t.split('/'); var n=parseFloat(parts[0]), d=parseFloat(parts[1]); return (isFinite(n)&&isFinite(d)&&d!==0)?n/d:NaN; }
+  return parseFloat(t);
+}
+function nearestTol(map, nom){
+  var keys=Object.keys(map).filter(function(k){return isFinite(tolKeyVal(k))}).sort(function(a,b){return tolKeyVal(a)-tolKeyVal(b)});
+  if(!keys.length) return null;
+  var best=keys[0]; keys.forEach(function(k){ if(Math.abs(tolKeyVal(k)-nom)<Math.abs(tolKeyVal(best)-nom)) best=k; });
+  return {key:best, row:map[best], exact: Math.abs(tolKeyVal(best)-nom)<0.001};
+}
+function syncTolCheckType(){
+  var isHex=document.getElementById('tolCheckType').value==='hex';
+  document.getElementById('tolCheckNomWrap').classList.toggle('hidden',!isHex);
+  document.getElementById('tolCheckSqWrap').classList.toggle('hidden',isHex);
+}
+function calcTolCheck(){
+  var type=document.getElementById('tolCheckType').value;
+  var isHex= type==='hex';
+  var meas=parseFloat(document.getElementById('tolCheckMeas').value);
+  var box=document.getElementById('tolCheckResult');
+  var row, title, stdNote;
+  if(isHex){
+    var nom=num(document.getElementById('tolCheckNom').value, 8);
+    var near=nearestTol(HEX_TOL, nom);
+    if(!near){ box.innerHTML='內六角孔：目前表 A 沒有可判定的尺寸。請在編輯模式新增列（尺寸填如 M33、min／max 填數字），或恢復預設內容。'; return; }
+    row=near.row; title='內六角孔 M'+nom;
+    stdNote= near.exact ? ('依表 A M'+near.key) : ('表內無 M'+nom+'，以最接近的 M'+near.key+' 估算 — 正式判定請以圖面／客戶規格為準');
+  }else{
+    var sqSel=document.getElementById('tolCheckSqSel');
+    var sqKey=sqSel?sqSel.value:'';
+    row=SQ_TOL[sqKey];
+    if(!row){ box.innerHTML='英制方孔：目前表 B 沒有可判定的尺寸。請在編輯模式新增列（尺寸填如 5/8、min／max 填數字），或恢復預設內容。'; return; }
+    title='英制方孔 '+sqKey+'″';
+    stdNote='依表 B '+sqKey+'″';
+  }
+  if(!isFinite(meas)){ box.innerHTML='請輸入實測對邊。'; return; }
+  var okS= meas>=row.min && meas<=row.max;
+  var verdict, detail;
+  if(okS){ verdict='✓ 合格'; detail='實測值在 min–max 之內，可放行。接近 min 或 max 時加密抽驗。'; }
+  else if(meas<row.min){ verdict='✗ 不合格 — 孔太小'; detail='小於 min '+(row.min-meas).toFixed(3)+' mm，扳手／方榫會進不去。先查沖頭磨損與回彈，不要硬塞。'; }
+  else { verdict='✗ 不合格 — 孔太大'; detail='大於 max '+(meas-row.max).toFixed(3)+' mm，咬合不足易滑角。查沖頭是否做大、模孔是否撐大。'; }
+  if(okS && meas-row.min < (row.max-row.min)*0.2) detail+=' 目前靠近 min，沖頭快到壽命，建議排換模。';
+  box.innerHTML=title+' — <b>'+verdict+'</b><div class="sub">min '+row.min.toFixed(3)+' mm ・ max '+row.max.toFixed(3)+' mm ・ 實測 '+meas.toFixed(3)+' mm<br>'+detail+'<br>'+stdNote+'</div>';
+}
+['tolHexSel','tolSqSel'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('change',calcTolLookup); });
+['tolCheckNom','tolCheckMeas','tolCheckSqSel'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.addEventListener('input',calcTolCheck); el.addEventListener('change',calcTolCheck); } });
+document.getElementById('tolCheckType').addEventListener('change',function(){ syncTolCheckType(); calcTolCheck(); });
+
+/* ---------- DIN 查詢資料同步：讀取目前表 A / 表 B 的數值 ----------
+   表格被自定義修改、刪列、新增列或還原預設後，規格查詢、實測判定、
+   公制英制換算與英制扳手反查都以表格目前顯示的數值為準。 */
+function parseTolTable(id,isHex){
+  var tbl=document.getElementById(id); var data={};
+  if(!tbl) return data;
+  tbl.querySelectorAll('tr').forEach(function(tr){
+    if(tr.getAttribute('data-ck-deleted')==='1') return;
+    var cells=tr.querySelectorAll('td'); if(!cells.length) return;
+    function txt(i){ return cells[i]?cells[i].textContent.replace(/✕/g,'').trim():''; }
+    function val(i){ var n=parseFloat(txt(i).replace(/,/g,'')); return isFinite(n)?n:null; }
+    var min=val(1), max=val(2);
+    if(min===null||max===null||max<min) return;
+    if(isHex){
+      /* 表 A 尺寸格是 M8 這種標示，取其中的數字；只保留 min/max */
+      var s=parseFloat(txt(0).replace(/[^0-9.]/g,''));
+      if(!s||s<=0) return;
+      data[String(s)]={min:min,max:max};
+    }else{
+      /* 表 B 是英制方孔分數標示（1/4、3/8、1/2、3/4），原樣當尺寸鍵；只保留 min/max */
+      var key=txt(0);
+      if(!key||!/[0-9]/.test(key)) return;
+      data[key]={min:min,max:max};
+    }
+  });
+  return data;
+}
+function rebuildTolSelect(id,data,preferred,prefix,suffix){
+  var sel=document.getElementById(id); if(!sel) return;
+  var cur=sel.value;
+  var keys=Object.keys(data).sort(function(a,b){ return tolKeyVal(a)-tolKeyVal(b); });
+  sel.innerHTML=keys.map(function(k){ return '<option value="'+k+'">'+(prefix||'')+k+(suffix||'')+'</option>'; }).join('');
+  if(keys.indexOf(cur)>=0) sel.value=cur;
+  else if(keys.indexOf(preferred)>=0) sel.value=preferred;
+  else if(keys.length) sel.value=keys[0];
+}
+function syncTolDataFromTables(){
+  HEX_TOL=parseTolTable('tolHexTable',true);
+  SQ_TOL=parseTolTable('tolSqTable',false);
+  rebuildTolSelect('tolHexSel',HEX_TOL,'8','M');
+  rebuildTolSelect('tolSqSel',SQ_TOL,'1/2','','″');
+  rebuildTolSelect('tolCheckSqSel',SQ_TOL,'1/2','','″');
+  calcTolLookup(); calcTolCheck(); calcTolConv();
+}
+var tolSyncTimer=null;
+function scheduleTolSync(){
+  clearTimeout(tolSyncTimer);
+  tolSyncTimer=setTimeout(syncTolDataFromTables,500);
+}
+function tolGcd(a,b){ return b?tolGcd(b,a%b):a; }
+function inchFractionText(inch){
+  var total=Math.round(inch*64);
+  var whole=Math.floor(total/64); var rem=total%64;
+  if(rem===0) return whole+'″';
+  var g=tolGcd(rem,64); rem=rem/g; var den=64/g;
+  return (whole?whole+'-':'')+rem+'/'+den+'″';
+}
+function calcTolConv(){
+  var box=document.getElementById('tolConvResult'); if(!box) return;
+  var mm=num(document.getElementById('tolConvMm').value,19);
+  var inch=num(document.getElementById('tolConvIn').value,0.75);
+  var mmInch=mm/25.4;
+  var fracMm=Math.round(mmInch*64)/64*25.4;
+  var inMm=inch*25.4;
+  var html=fmt(mm,2)+' mm = <b>'+mmInch.toFixed(4)+'″</b> ≈ '+inchFractionText(mmInch)+'（換回 '+fracMm.toFixed(3)+' mm，差 '+(fracMm-mm>=0?'+':'')+(fracMm-mm).toFixed(3)+' mm）<br>'
+    +inch.toFixed(4)+'″ = <b>'+inMm.toFixed(3)+' mm</b>';
+  var near=nearestTol(HEX_TOL,inMm);
+  if(!near){
+    html+='<div class="sub">目前表 A 沒有尺寸可反查，請在編輯模式新增列或恢復預設內容。</div>';
+  }else{
+    var row=near.row; var judge;
+    if(inMm<row.min) judge='比 min 還小 '+(row.min-inMm).toFixed(3)+' mm：進得去，但咬合偏鬆，易滑角';
+    else if(inMm>row.max) judge='比 max 還大 '+(inMm-row.max).toFixed(3)+' mm：進不去，不要硬敲';
+    else judge='落在 min–max 之內，咬合正常';
+    html+='<div class="sub">英制反查：最接近目前表 A 的 <b>M'+near.key+'</b>（min '+row.min.toFixed(3)+' ・ max '+row.max.toFixed(3)+' mm）— '+judge+'。</div>';
+  }
+  box.innerHTML=html;
+}
+['tolConvMm','tolConvIn'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('input',calcTolConv); });
+
+/* ---------- 內容修改雲端保存（登入後永久保存） ----------
+   保存格式：{version:5, units:{key:{h:innerHTML,f:指紋}|{d:1,f:指紋}},
+              adds:[{parent,kind,index,h,pid,psec,pord}]}
+   只保存靜態內容區塊（標題、說明、表格列、清單、卡片文字等）；
+   計算器輸入/結果、調機記錄、問題重點記錄欄、登入區、雲端提示、日夜/Aa 設定都不保存、不還原。
+   載入時不因版本整包丟棄：version 2（表 A 為 S 標示、多欄）與 version 3（表 B 為公制方孔）
+   自動轉換（表 A 只留 M8–M32 的尺寸/min/max，表 B 改為英制方孔 1/4、3/8、1/2、3/4 只顯示
+   min/max，舊公制表 B 忽略）；version 4（含已刪除的「材料・換算」章節）忽略該章節
+   （material:* 與 p:material:* 新增列）後其餘保留；version 5、未來版本、甚至版本欄位
+   異常都盡力套用。保存時附上每個區塊的指紋（標籤＋預設文字開頭），之後章節新增/刪除
+   造成編號位移時，依章節前綴＋指紋（舊保存無指紋時依內容相似度）對回正確區塊；
+   真的對不上的單一修改才略過，其餘照常套用，絕不整包忽略。
+   保存版本維持 5、只新增欄位，讓還沒更新的舊頁面（瀏覽器快取）也能讀新保存。 */
+var CONTENT_VERSION=5;
+var contentUnits={};    /* key -> {el, def} 靜態區塊，保存 innerHTML 或刪除 */
+var contentHideOnly={}; /* key -> el 含互動元件的卡，只保存有沒有被刪除 */
+var contentParents={};  /* parentKey -> table/ul，新增列/項的插入位置 */
+var contentDirty=false; var contentDirtySeq=0; var contentOwnerEmail=null;
+var contentSaveTimer=null; var contentSaving=false; var contentApplying=false;
+function setContentStatus(msg,kind){
+  var el=document.getElementById('contentSaveStatus'); if(!el) return;
+  el.textContent=msg||'';
+  el.className='content-status'+(kind==='ok'?' ok':kind==='error'?' error':'');
+}
+function contentCleanNode(root){
+  root.querySelectorAll('.del-x,.del-card,.row-del-cell,.edit-actions,[data-ck-deleted="1"],script,iframe,object,embed,link,meta').forEach(function(n){ n.remove(); });
+  var all=[root]; root.querySelectorAll('*').forEach(function(n){ all.push(n); });
+  all.forEach(function(n){
+    if(!n.attributes) return;
+    Array.prototype.slice.call(n.attributes).forEach(function(a){
+      var name=a.name.toLowerCase();
+      if(name==='contenteditable'||name==='spellcheck'||name.indexOf('on')===0) n.removeAttribute(a.name);
+      else if((name==='href'||name==='src')&&/^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name);
+    });
+  });
+  return root;
+}
+function contentInnerHTML(el){ var clone=el.cloneNode(true); contentCleanNode(clone); return clone.innerHTML; }
+function contentSanitizeHTML(html){
+  var s=typeof html==='string'?html:'';
+  /* td/th/tr 片段放進 div 會被瀏覽器剝掉標籤、只剩文字擠成一格，必須用 table 上下文解析 */
+  if(/^\s*<(td|th)[\s>]/i.test(s)){
+    var t=document.createElement('table'); t.innerHTML='<tr>'+s+'</tr>';
+    contentCleanNode(t);
+    var row=t.querySelector('tr'); return row?row.innerHTML:'';
+  }
+  if(/^\s*<tr[\s>]/i.test(s)){
+    var t2=document.createElement('table'); t2.innerHTML=s;
+    contentCleanNode(t2);
+    return t2.innerHTML;
+  }
+  var div=document.createElement('div'); div.innerHTML=s; contentCleanNode(div); return div.innerHTML;
+}
+function contentNormText(s){ return String(s||'').replace(/\s+/g,' ').trim(); }
+function contentHtmlText(html){ var div=document.createElement('div'); div.innerHTML=typeof html==='string'?html:''; return contentNormText(div.textContent); }
+function contentScopeOf(key){ return String(key||'').split(':')[0]; }
+function contentUnitDefText(key){
+  var u=contentUnits[key];
+  if(u){ if(u.text===undefined) u.text=contentHtmlText(u.def); return u.text; }
+  var el=contentHideOnly[key];
+  return el?contentNormText(el.textContent):'';
+}
+/* 指紋：標籤＋預設文字開頭。章節增減造成編號位移時，靠它在同章節內對回原區塊。 */
+function contentFingerprint(key){
+  var u=contentUnits[key]; var el=u?u.el:contentHideOnly[key]; if(!el) return null;
+  return {t:el.tagName.toLowerCase(),x:contentUnitDefText(key).slice(0,120)};
+}
+function contentTextScore(a,b){
+  if(!a||!b) return 0;
+  if(a===b) return 1;
+  var short=a.length<b.length?a:b, long=a.length<b.length?b:a;
+  if(short.length>=4&&long.indexOf(short)>=0) return 0.85;
+  if(a.length<2||b.length<2) return 0;
+  function grams(s){ var m={},n=0; for(var i=0;i<s.length-1;i++){ var g=s.slice(i,i+2); m[g]=(m[g]||0)+1; n++; } return {m:m,n:n}; }
+  var ga=grams(a), gb=grams(b), hit=0;
+  Object.keys(ga.m).forEach(function(g){ if(gb.m[g]) hit+=Math.min(ga.m[g],gb.m[g]); });
+  return 2*hit/(ga.n+gb.n);
+}
+function contentExcluded(el){
+  return !!(el.closest('#editBar')||el.closest('#editAuthModal')||el.closest('#authPanel')||el.closest('#problem')||el.closest('#recordList')||el.closest('#probRecordList')||el.id==='cloudStatus'||el.id==='probCloudStatus'||el.id==='flatWarn'||el.id==='editingNotice'||el.id==='probEditingNotice'||el.classList.contains('cloud-mirror')||el.closest('.result'));
+}
+function initContentEdits(){
+  document.querySelectorAll('table, ul.tight').forEach(function(el,i){
+    if(el.closest('#setup')||el.closest('#problem')||el.closest('#recordList')||el.closest('#probRecordList')) return;
+    var sec=el.closest('section');
+    var key='p:'+(sec?sec.id:'page')+':'+el.tagName.toLowerCase()+':'+i;
+    el.setAttribute('data-ck-parent',key); contentParents[key]=el;
+  });
+  var staticUnits=[];
+  document.querySelectorAll('.card, details, .kpi > div, .warnbox, ul.tight li, .card li, table tr').forEach(function(el){
+    if(el.closest('#setup')||el.closest('#problem')||contentExcluded(el)) return;
+    if(el.querySelector('input,select,textarea,button,.result')) return; /* 含互動元件的不整塊保存 */
+    staticUnits.push(el);
+  });
+  staticUnits=staticUnits.filter(function(el){
+    return !staticUnits.some(function(other){ return other!==el&&other.contains(el); });
+  });
+  var units=staticUnits.slice();
+  document.querySelectorAll('section > h2, section > .desc, .hero h1, .hero p, .meta-row span, .card > h3, .card > p, .card li, .formula, .note, .warnbox, details > summary, details > p, .kpi b, .kpi span, footer, table th, table td, h3').forEach(function(el){
+    if(contentExcluded(el)) return;
+    if(staticUnits.some(function(u){ return u.contains(el); })) return;
+    if(el.querySelector('input,select,textarea,.result')) return;
+    units.push(el);
+  });
+  units.sort(function(a,b){
+    var p=a.compareDocumentPosition(b);
+    if(p&Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+    if(p&Node.DOCUMENT_POSITION_PRECEDING) return 1;
+    return 0;
+  });
+  units.forEach(function(el,i){
+    var sec=el.closest('section');
+    var scope=sec?sec.id:(el.closest('.hero')?'hero':'page');
+    var key=scope+':'+i;
+    el.setAttribute('data-ck',key);
+    contentUnits[key]={el:el,def:contentInnerHTML(el)};
+  });
+  document.querySelectorAll('.card').forEach(function(el,i){
+    if(el.closest('#setup')||el.closest('#problem')||contentExcluded(el)||el.hasAttribute('data-ck')) return;
+    var sec=el.closest('section');
+    var key=(sec?sec.id:'page')+':card:'+i;
+    el.setAttribute('data-ck-hide',key);
+    contentHideOnly[key]=el;
+  });
+}
+function buildContentSnapshot(){
+  var units={};
+  Object.keys(contentUnits).forEach(function(key){
+    var u=contentUnits[key];
+    if(u.el.getAttribute('data-ck-deleted')==='1'){ units[key]={d:1,f:contentFingerprint(key)}; return; }
+    var h=contentInnerHTML(u.el);
+    if(h!==u.def) units[key]={h:h,f:contentFingerprint(key)};
+  });
+  Object.keys(contentHideOnly).forEach(function(key){
+    if(contentHideOnly[key].getAttribute('data-ck-deleted')==='1') units[key]={d:1,f:contentFingerprint(key)};
+  });
+  var adds=[];
+  document.querySelectorAll('[data-ck-added="1"]').forEach(function(el){
+    if(el.closest('[data-ck]')) return; /* 靜態卡內的新增已含在該卡快照 */
+    var parent=el.closest('table, ul.tight'); if(!parent) return;
+    var pkey=parent.getAttribute('data-ck-parent'); if(!pkey) return;
+    var siblings=parent.querySelectorAll(el.tagName==='TR'?'tr':'li');
+    /* 父層的 id／章節／同章節同標籤序號：編號位移時靠這些對回原表格或清單 */
+    var pparts=pkey.split(':');
+    var sameKind=Object.keys(contentParents).filter(function(k){ var p=k.split(':'); return p[1]===pparts[1]&&p[2]===pparts[2]; });
+    adds.push({parent:pkey,kind:el.tagName.toLowerCase(),index:Array.prototype.indexOf.call(siblings,el),h:contentInnerHTML(el),
+      pid:parent.id||'',psec:pparts[1]||'page',pord:sameKind.indexOf(pkey)});
+  });
+  return {version:CONTENT_VERSION,units:units,adds:adds};
+}
+function contentSnapshotHasChanges(snap){ return Object.keys(snap.units||{}).length>0||(snap.adds||[]).length>0; }
+function resetContentDom(){
+  document.querySelectorAll('[data-ck-added="1"]').forEach(function(el){ el.remove(); });
+  Object.keys(contentUnits).forEach(function(key){
+    var u=contentUnits[key];
+    u.el.removeAttribute('data-ck-deleted');
+    u.el.innerHTML=u.def;
+  });
+  Object.keys(contentHideOnly).forEach(function(key){ contentHideOnly[key].removeAttribute('data-ck-deleted'); });
+}
+function refreshEditDecorations(){
+  if(!editMode) return;
+  document.querySelectorAll('[contenteditable="true"]').forEach(function(el){ el.removeAttribute('contenteditable'); });
+  cleanDelBtns(document);
+  document.querySelectorAll('.edit-actions').forEach(function(b){ b.remove(); });
+  enableEditMode();
+}
+function applyContentSnapshot(snap){
+  contentApplying=true;
+  try{
+    resetContentDom();
+    Object.keys(snap.units||{}).forEach(function(key){
+      var item=snap.units[key]; if(!item||typeof item!=='object') return;
+      var el=contentUnits[key]?contentUnits[key].el:contentHideOnly[key];
+      if(!el) return;
+      if(item.d){ el.setAttribute('data-ck-deleted','1'); return; }
+      if(typeof item.h==='string'&&contentUnits[key]) el.innerHTML=contentSanitizeHTML(item.h);
+    });
+    (snap.adds||[]).forEach(function(add){
+      if(!add||typeof add!=='object') return;
+      var parent=contentParents[add.parent]; if(!parent) return;
+      var tag=add.kind==='li'?'li':'tr';
+      var el=document.createElement(tag);
+      el.setAttribute('data-ck-added','1');
+      el.innerHTML=contentSanitizeHTML(typeof add.h==='string'?add.h:'');
+      var siblings=parent.querySelectorAll(tag);
+      var ref=(typeof add.index==='number'&&siblings[add.index])?siblings[add.index]:null;
+      if(ref) ref.parentNode.insertBefore(el,ref);
+      else if(tag==='tr'){ (parent.querySelector('tbody')||parent).appendChild(el); }
+      else parent.appendChild(el);
+    });
+  }finally{ contentApplying=false; }
+  refreshEditDecorations();
+  syncTolDataFromTables();
+}
+function resetContentToDefault(){
+  clearTimeout(contentSaveTimer);
+  contentApplying=true;
+  try{ resetContentDom(); }finally{ contentApplying=false; }
+  contentDirty=false; contentOwnerEmail=null;
+  refreshEditDecorations();
+  syncTolDataFromTables();
+}
+function markContentDirty(){
+  if(contentApplying) return;
+  /* 非管理者絕不觸發內容保存（正常情況下非管理者也進不了編輯模式） */
+  if(!isAdminSession()){ setContentStatus('僅管理者可修改，你目前為閱讀模式','error'); return; }
+  contentDirty=true; contentDirtySeq++;
+  scheduleTolSync();
+  setContentStatus('☁️ 修改保存中…'); scheduleContentSave();
+}
+function scheduleContentSave(){
+  if(!isAdminSession()) return;
+  clearTimeout(contentSaveTimer);
+  contentSaveTimer=setTimeout(saveContentNow,1000);
+}
+function saveContentNow(){
+  if(!isAdminSession()) return Promise.resolve(false);
+  if(contentSaving){ scheduleContentSave(); return Promise.resolve(false); }
+  clearTimeout(contentSaveTimer);
+  var email=authSession.email; var seq=contentDirtySeq;
+  var snap=buildContentSnapshot();
+  contentSaving=true;
+  setContentStatus('☁️ 修改保存中…');
+  return contentFetch('',{method:'POST',prefer:'resolution=merge-duplicates',body:{content:snap,updated_at:new Date().toISOString()}}).then(function(){
+    contentSaving=false; contentOwnerEmail=email;
+    if(contentDirtySeq===seq){
+      contentDirty=false;
+      setContentStatus('✓ 已保存到雲端（'+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+'），所有人打開都看得到管理者保存的內容。','ok');
+    }else scheduleContentSave();
+    return true;
+  }).catch(function(err){
+    contentSaving=false;
+    if(authSession&&isTransientError(err)){
+      showNetworkRetry();
+      setContentStatus('⚠ '+NETWORK_KEEP_LOGIN_MSG+'（重試在第 7 區登入區）。修改還保留在這個頁面，沒有遺失。','error');
+    }else{
+      setContentStatus('⚠ 保存失敗，請檢查網路後再修改一次或按「完成編輯」重試。修改還保留在這個頁面，沒有遺失。','error');
+    }
+    return false;
+  });
+}
+function legacyFooterKey(key){
+  /* 材料・換算章節刪除後，頁尾（footer）在內容編號中往前移 5 個單位
+     （該章節原有 5 個可保存區塊）；舊保存的頁尾修改對回新編號，其餘 page:* 不動。 */
+  var parts=String(key).split(':');
+  if(parts.length!==2||parts[0]!=='page') return key;
+  var idx=parseInt(parts[1],10); if(!isFinite(idx)) return key;
+  var footerIdx=null;
+  Object.keys(contentUnits).forEach(function(k){
+    if(contentUnits[k].el.tagName==='FOOTER') footerIdx=parseInt(k.split(':')[1],10);
+  });
+  if(footerIdx!==null&&idx===footerIdx+5) return 'page:'+footerIdx;
+  return key;
+}
+function stripRemovedMaterialSection(content){
+  /* version 4 -> 5：丟棄已刪除章節的保存內容，其餘原樣保留 */
+  var units={};
+  Object.keys(content.units||{}).forEach(function(key){
+    if(key.indexOf('material:')===0) return;
+    units[legacyFooterKey(key)]=content.units[key];
+  });
+  var adds=(content.adds||[]).filter(function(add){
+    return add&&typeof add==='object'&&String(add.parent||'').indexOf('p:material:')!==0;
+  });
+  return {version:CONTENT_VERSION,units:units,adds:adds};
+}
+function migrateHexRowHTML(html){
+  var tr=document.createElement('tr'); tr.innerHTML=typeof html==='string'?html:'';
+  var cells=tr.querySelectorAll('td,th');
+  for(var i=cells.length-1;i>=3;i--) cells[i].remove();
+  if(cells.length){
+    var num=parseFloat(cells[0].textContent.replace(/[^0-9.]/g,''));
+    if(isFinite(num)&&num>0) cells[0].innerHTML='<b>M'+num+'</b>';
+  }
+  return tr.innerHTML;
+}
+function migrateContentToV4(content){
+  /* version 2：表 A 在 M8 列之前多了 7 列小規格（1.5–6），其後公差區 unit 編號位移 7。
+     version 3：表 B 是公制方孔表頭＋15 列；version 4 表 B 是英制方孔表頭＋4 列，
+     其後公差區 unit 編號位移 11，舊表 B 內容整段忽略。其他章節編號不變。 */
+  var firstRow=document.querySelector('#tolHexTable tr td');
+  var m8tr=firstRow?firstRow.closest('tr'):null;
+  var m8key=m8tr?m8tr.getAttribute('data-ck'):null;
+  var sqHeadTr=document.querySelector('#tolSqTable tr');
+  var sqHeadKey=sqHeadTr?sqHeadTr.getAttribute('data-ck'):null;
+  if(!m8key||!sqHeadKey) return null;
+  var m8idx=parseInt(m8key.split(':')[1],10);
+  var sqHeaderIdx=parseInt(sqHeadKey.split(':')[1],10);
+  if(!isFinite(m8idx)||!isFinite(sqHeaderIdx)) return null;
+  var hexHeaderIdx=m8idx-1;       /* 表 A 表頭列（新舊相同位置） */
+  var oldM8Idx=m8idx+7;           /* version 2 的 S8 列編號 */
+  var units={};
+  Object.keys(content.units).forEach(function(key){
+    var item=content.units[key]; if(!item||typeof item!=='object') return;
+    if(contentHideOnly[key]){ units[key]=item; return; }
+    if(key.indexOf('material:')===0) return; /* 已刪除的材料・換算章節，忽略舊保存 */
+    var parts=legacyFooterKey(key).split(':'); if(parts.length!==2) return;
+    var idx=parseInt(parts[1],10); if(!isFinite(idx)) return;
+    var newIdx=idx;
+    if(parts[0]==='tolerance'){
+      var v3idx=idx;
+      if(content.version===2){
+        if(idx>hexHeaderIdx&&idx<oldM8Idx) return; /* 舊版小規格列，不再顯示 */
+        v3idx=idx>=oldM8Idx?idx-7:idx;
+      }
+      if(v3idx>=sqHeaderIdx&&v3idx<=sqHeaderIdx+15) return; /* 舊公制表 B（表頭＋15 列）忽略，顯示新英制方孔預設 */
+      newIdx=v3idx>sqHeaderIdx+15?v3idx-11:v3idx;
+    }
+    var newKey=parts[0]+':'+newIdx;
+    var unit=contentUnits[newKey]; if(!unit) return;
+    if(item.d){ units[newKey]={d:1}; return; }
+    if(typeof item.h!=='string') return;
+    var el=unit.el;
+    if(el.closest('#tolHexTable')){
+      if(el.querySelector('th')) return; /* 表頭改用新版 尺寸/min/max */
+      units[newKey]={h:migrateHexRowHTML(item.h)}; return;
+    }
+    if(el.closest('#tolerance')&&/四角|四方|對角 e|標稱對邊/.test(item.h)){
+      if(el.querySelector('table')||el.tagName==='DETAILS'){
+        /* 含表格的區塊（表 C/D 等）保留自定義，只把舊稱呼換成英制方孔 */
+        units[newKey]={h:item.h.replace(/四角塞規/g,'方孔塞規').replace(/四角孔/g,'英制方孔').replace(/四方孔/g,'英制方孔')};
+      }
+      /* 純說明文字提到舊公制方孔：改用新版預設文字，不套用舊保存 */
+      return;
+    }
+    units[newKey]={h:item.h};
+  });
+  var adds=[];
+  (content.adds||[]).forEach(function(add){
+    if(!add||typeof add!=='object') return;
+    if(String(add.parent||'').indexOf('p:material:')===0) return; /* 已刪除章節的新增列忽略 */
+    var parent=contentParents[add.parent];
+    if(parent&&parent.id==='tolSqTable') return; /* 舊公制表 B 新增列忽略，不蓋新英制表 */
+    var copy={parent:add.parent,kind:add.kind,index:add.index,h:add.h};
+    if(parent&&parent.id==='tolHexTable'&&content.version===2){
+      copy.h=migrateHexRowHTML(add.h);
+      copy.index=Math.max(1,(typeof add.index==='number'?add.index:0)-7);
+    }else if(typeof add.h==='string'){
+      copy.h=add.h.replace(/四角塞規/g,'方孔塞規').replace(/四角孔/g,'英制方孔').replace(/四方孔/g,'英制方孔');
+    }
+    adds.push(copy);
+  });
+  return {version:CONTENT_VERSION,units:units,adds:adds};
+}
+/* 把保存的 unit key 對回目前版面的區塊：先認指紋（同章節內找預設文字相同者），
+   舊保存沒有指紋時認內容相似度；編號沒位移就用原 key；對不上回傳 null 只略過這一筆。 */
+function resolveContentUnitKey(key,item){
+  var scope=contentScopeOf(key);
+  if(scope==='material'||scope==='problem'||scope==='setup') return null; /* 已刪除／不保存的章節 */
+  var exact=(contentUnits[key]||contentHideOnly[key])?key:null;
+  var f=(item&&item.f&&typeof item.f==='object')?item.f:null;
+  if(f&&typeof f.x==='string'&&f.x){
+    var candidates=[];
+    Object.keys(contentUnits).forEach(function(k){ if(contentScopeOf(k)===scope) candidates.push(k); });
+    Object.keys(contentHideOnly).forEach(function(k){ if(contentScopeOf(k)===scope) candidates.push(k); });
+    for(var i=0;i<candidates.length;i++){
+      var k=candidates[i];
+      var el=contentUnits[k]?contentUnits[k].el:contentHideOnly[k];
+      if(f.t&&el.tagName.toLowerCase()!==String(f.t).toLowerCase()) continue;
+      var txt=contentUnitDefText(k);
+      if(txt.slice(0,120)===f.x||txt.indexOf(f.x)===0) return k;
+    }
+    /* 指紋找不到完全相同者（預設文字也改過）：原 key 的預設文字夠接近就用原 key，否則略過這一筆 */
+    if(exact&&contentTextScore(f.x,contentUnitDefText(exact))>=0.45) return exact;
+    return null;
+  }
+  if(item&&typeof item.h==='string'&&item.h){
+    var edited=contentHtmlText(item.h);
+    if(edited){
+      var exactScore=exact?contentTextScore(edited,contentUnitDefText(exact)):0;
+      if(exact&&exactScore>=0.45) return exact;
+      var best=null,bestScore=0;
+      Object.keys(contentUnits).forEach(function(k){
+        if(contentScopeOf(k)!==scope) return;
+        var s=contentTextScore(edited,contentUnitDefText(k));
+        if(s>bestScore){ bestScore=s; best=k; }
+      });
+      if(best&&bestScore>=0.55&&bestScore>exactScore+0.2) return best; /* 編號位移：同章節內明顯更吻合者 */
+      return exact; /* 管理者可能整段改寫：信任原 key；原 key 不存在則略過 */
+    }
+  }
+  return exact; /* 舊保存的刪除標記沒有內容可比對：只認原 key */
+}
+function resolveContentParentKey(add){
+  var parent=String(add.parent||'');
+  if(parent.indexOf('p:material:')===0||parent.indexOf('p:problem:')===0||parent.indexOf('p:setup:')===0) return null;
+  function byId(pid){
+    if(!pid) return null;
+    var found=null;
+    Object.keys(contentParents).forEach(function(k){ if(contentParents[k].id===pid) found=k; });
+    return found;
+  }
+  if(contentParents[parent]){
+    if(add.pid&&contentParents[parent].id!==add.pid){ var shifted=byId(add.pid); if(shifted) return shifted; }
+    return parent;
+  }
+  var byPid=byId(add.pid); if(byPid) return byPid;
+  var parts=parent.split(':');
+  if(parts.length===4){
+    var scope=add.psec||parts[1], tag=parts[2];
+    var cands=Object.keys(contentParents).filter(function(k){ var p=k.split(':'); return p[1]===scope&&p[2]===tag; });
+    if(typeof add.pord==='number'&&cands[add.pord]) return cands[add.pord];
+    if(cands.length===1) return cands[0];
+  }
+  return null;
+}
+/* 任何版本的保存都先整理成目前格式再套用：逐筆驗證、逐筆對位，
+   壞掉或對不上的單筆略過並計數，其餘照常套用，永遠不整包丟棄。 */
+function normalizeContentSnapshot(content){
+  var units={}, adds=[], skipped=0;
+  var rawUnits=(content&&content.units&&typeof content.units==='object'&&!Array.isArray(content.units))?content.units:{};
+  Object.keys(rawUnits).forEach(function(key){
+    var scope=contentScopeOf(key);
+    if(scope==='material'||scope==='problem'||scope==='setup') return; /* 已刪除／不保存章節，靜默忽略 */
+    var item=rawUnits[key];
+    if(!item||typeof item!=='object'||(!item.d&&typeof item.h!=='string')){ skipped++; return; }
+    var target=resolveContentUnitKey(key,item);
+    if(!target){ skipped++; return; }
+    if(item.d) units[target]={d:1};
+    else if(contentUnits[target]) units[target]={h:item.h};
+    else skipped++; /* 含互動元件的卡只能保存刪除，不能套 innerHTML */
+  });
+  var rawAdds=Array.isArray(content&&content.adds)?content.adds:[];
+  rawAdds.forEach(function(add){
+    if(add&&typeof add==='object'&&/^p:(material|problem|setup):/.test(String(add.parent||''))) return; /* 已刪除／不保存章節，靜默忽略 */
+    if(!add||typeof add!=='object'||typeof add.h!=='string'){ skipped++; return; }
+    var parentKey=resolveContentParentKey(add);
+    if(!parentKey){ skipped++; return; }
+    adds.push({parent:parentKey,kind:add.kind,index:add.index,h:add.h});
+  });
+  return {version:CONTENT_VERSION,units:units,adds:adds,skipped:skipped};
+}
+function loadContentEdits(){
+  /* 管理者自定義內容所有人可讀：不論登入與否，用 anon key 讀 lengduan_content_edits，
+     有多列時取最新更新的一列（管理者那一列）套用顯示；只有管理者能再修改保存。 */
+  return contentReadFetch('?select=content,updated_at&order=updated_at.desc&limit=1').then(function(rows){
+    contentLoadFailed=false;
+    if(!recordsError) hideNetworkRetry();
+    var row=(Array.isArray(rows)&&rows.length)?rows[0]:null;
+    var content=row?row.content:null;
+    var admin=isAdminSession();
+    if(content){
+      /* 只有連 units 都讀不出來才先顯示預設；版本新舊、adds 異常都不整包丟棄 */
+      var unitsOk=typeof content==='object'&&!Array.isArray(content)
+        &&content.units&&typeof content.units==='object'&&!Array.isArray(content.units);
+      if(!unitsOk){
+        if(admin&&contentDirty){ saveContentNow(); return true; }
+        resetContentToDefault();
+        setContentStatus('☁️ 雲端保存的內容暫時讀不出來，先顯示預設內容。你的修改還在雲端、沒有被刪除，重新整理後會再自動載入。','ok');
+        return true;
+      }
+      /* 管理者正在編輯且有未保存修改時，不用雲端舊版蓋掉頁面，改為把修改保存上去 */
+      if(admin&&contentDirty){ saveContentNow(); return true; }
+      var ver=Number(content.version);
+      var snap;
+      if(ver===2||ver===3){
+        var migratedSnap=migrateContentToV4({version:ver,units:content.units,adds:Array.isArray(content.adds)?content.adds:[]});
+        snap=normalizeContentSnapshot(migratedSnap||content);
+      }else if(ver===4){
+        snap=normalizeContentSnapshot(stripRemovedMaterialSection(content));
+      }else{
+        /* version 5、未來版本、版本欄位異常：一律逐筆對位套用，對不上的單筆略過 */
+        snap=normalizeContentSnapshot(content);
+      }
+      applyContentSnapshot(snap);
+      contentDirty=false; contentOwnerEmail=null;
+      var skippedNote=snap.skipped?('（有 '+snap.skipped+' 處舊修改對不到目前版面，已略過，其餘都已套用。）'):'';
+      if((ver===2||ver===3||ver===4)&&admin){
+        setContentStatus('☁️ 已載入雲端保存的內容並更新為目前格式（材料・換算章節已刪除、不再顯示；表 B 為英制方孔 1/4、3/8、1/2、3/4，只顯示 min/max），管理者改過的其他內容都保留，正在重新保存…'+skippedNote,'ok');
+        contentDirty=true; saveContentNow();
+      }else if(admin){
+        setContentStatus((contentSnapshotHasChanges(snap)
+          ?'☁️ 已載入管理者保存的內容修改。你是管理者，之後的修改會自動保存到雲端，所有人打開都看得到。'
+          :'☁️ 你是管理者：內容修改與刪除會自動保存到雲端，所有人打開都看得到。')+skippedNote,'ok');
+      }else{
+        setContentStatus((authSession
+          ?'👀 閱讀模式：已載入管理者保存的內容，僅管理者可修改，你目前為閱讀模式。'
+          :'👀 已載入管理者保存的內容（唯讀）；僅管理者可修改，任何人都可以註冊登入閱讀。')+skippedNote,'ok');
+      }
+      return true;
+    }
+    if(admin&&contentDirty){ saveContentNow(); return true; }
+    setContentStatus(admin
+      ?'☁️ 你是管理者：內容修改與刪除會自動保存到雲端，所有人打開都看得到。'
+      :(authSession?'👀 閱讀模式：僅管理者可修改，你目前為閱讀模式。':'👀 目前顯示預設內容（唯讀）；僅管理者可修改，任何人都可以註冊登入閱讀。'),'ok');
+    return true;
+  }).catch(function(err){
+    contentLoadFailed=true;
+    if(isTransientError(err)){
+      /* 網路失敗：保持登入（不登出），顯示提示與重試，不還原內容 */
+      if(authSession) showNetworkRetry();
+      setContentStatus('⚠ '+(authSession?NETWORK_KEEP_LOGIN_MSG:'網路連線失敗，請檢查網路後按重試')+'（重試在第 7 區登入區）。頁面先顯示目前內容，計算與調機記錄不受影響。','error');
+    }else{
+      setContentStatus('⚠ 管理者保存的內容載入失敗，請檢查網路後重新整理。頁面先顯示目前內容，計算與調機記錄不受影響。','error');
+    }
+    return false;
+  });
+}
+function deleteContentElement(el){
+  if(!el) return;
+  if(el.closest('#problem')) return; /* 問題重點記錄欄整區不納入內容編輯 */
+  if(el.closest('#setup')||el.classList.contains('station-row')){ el.remove(); return; }
+  if(el.getAttribute('data-ck-added')==='1'&&!el.closest('[data-ck]')){ el.remove(); markContentDirty(); return; }
+  el.setAttribute('data-ck-deleted','1');
+  markContentDirty();
+}
+document.addEventListener('input',function(e){
+  if(contentApplying||!editMode) return;
+  var t=e.target; if(!t||!t.closest) return;
+  var ed=t.closest('[contenteditable="true"]'); if(!ed) return;
+  if(!ed.closest('[data-ck],[data-ck-hide],[data-ck-added="1"]')) return;
+  markContentDirty();
+});
+var restoreArmed=false; var restoreTimer=null;
+document.getElementById('restoreDefaultBtn').addEventListener('click',function(){
+  var btn=this;
+  /* 非管理者不能恢復預設（會刪雲端保存）：不送出請求、不還原頁面，繼續顯示管理者內容 */
+  if(!isAdminSession()){
+    setContentStatus(authSession?'僅管理者可修改，你目前為閱讀模式':'僅管理者可修改：請以管理者帳號登入後再操作。','error');
+    return;
+  }
+  if(!restoreArmed){
+    restoreArmed=true; btn.textContent='⚠ 確定恢復預設？再按一次確認';
+    setContentStatus('⚠ 這會刪除雲端保存的全部內容修改，並把頁面還原為預設內容，所有人之後看到的都會是預設內容。確定請再按一次「恢復預設內容」；不恢復就不要按，幾秒後自動取消。','error');
+    clearTimeout(restoreTimer);
+    restoreTimer=setTimeout(function(){ restoreArmed=false; btn.textContent='↩ 恢復預設內容'; },6000);
+    return;
+  }
+  clearTimeout(restoreTimer); restoreArmed=false;
+  btn.disabled=true; btn.textContent='☁️ 正在刪除雲端保存…';
+  setContentStatus('☁️ 正在刪除雲端保存並恢復預設內容…');
+  var email=authSession.email;
+  contentFetch('?owner_id=not.is.null',{method:'DELETE'}).then(function(){
+    btn.disabled=false; btn.textContent='↩ 恢復預設內容';
+    resetContentToDefault(); contentOwnerEmail=email;
+    setContentStatus('✓ 已刪除雲端保存並恢復預設內容。之後管理者的修改會再自動保存到雲端，所有人打開都看得到。','ok');
+  }).catch(function(){
+    btn.disabled=false; btn.textContent='↩ 恢復預設內容';
+    setContentStatus('⚠ 恢復預設失敗：雲端保存還在，頁面內容沒有更動。請檢查網路後再試一次。','error');
+  });
+});
+initContentEdits();
+
+/* ---------- 全部內容編輯 / 刪除模式 ---------- */
+var editMode=false;
+var EDITABLE_SEL='section > h2, section > .desc, .hero h1, .hero p, .meta-row span, .card > h3, .card > p, .card li, .formula, .note, .warnbox, details > summary, details > p, .kpi b, .kpi span, footer, table th, table td, h3';
+function cleanDelBtns(scope){ (scope||document).querySelectorAll('.del-x,.del-card').forEach(function(b){ b.remove(); }); document.querySelectorAll('.row-del-cell').forEach(function(c){ c.remove(); }); document.querySelectorAll('table tr').forEach(function(tr){ if(tr.cells && tr.querySelector('th') && !tr.querySelector('td')){ /* header keep */ } }); }
+function addDelBtn(target, cls, title){
+  if(!target || target.querySelector(':scope > .del-x, :scope > .del-card')) return null;
+  var b=document.createElement('button'); b.type='button'; b.className=cls||'del-x'; b.textContent='✕'; b.title=title||'刪除這一項'; b.setAttribute('aria-label',title||'刪除這一項');
+  b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); deleteContentElement(target); });
+  return b;
+}
+function addTableRow(t){
+  var rows=t.querySelectorAll('tr'); var last=null;
+  for(var i=rows.length-1;i>=0;i--){ if(rows[i].querySelector('td')&&rows[i].getAttribute('data-ck-deleted')!=='1'){ last=rows[i]; break; } }
+  var clone;
+  if(last){ clone=last.cloneNode(true); }
+  else{
+    clone=document.createElement('tr');
+    var head=t.querySelector('tr');
+    var cols=head?head.querySelectorAll('th:not(.row-del-cell)').length:1;
+    for(var c=0;c<Math.max(1,cols);c++) clone.appendChild(document.createElement('td'));
+    var delTd=document.createElement('td'); delTd.className='row-del-cell';
+    var delBtn=document.createElement('button'); delBtn.type='button'; delBtn.className='del-x'; delBtn.textContent='✕'; delBtn.title='刪除這一列';
+    delTd.appendChild(delBtn); clone.appendChild(delTd);
+  }
+  clone.removeAttribute('data-ck'); clone.removeAttribute('data-ck-deleted');
+  clone.setAttribute('data-ck-added','1');
+  clone.querySelectorAll('td').forEach(function(c){
+    if(!c.classList.contains('row-del-cell')){ c.textContent='（點這裡改）'; c.setAttribute('contenteditable','true'); }
+  });
+  (t.querySelector('tbody')||t).appendChild(clone);
+  var db=clone.querySelector('.del-x');
+  if(db) db.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); deleteContentElement(clone); });
+  markContentDirty();
+  var first=clone.querySelector('td:not(.row-del-cell)');
+  if(first) first.focus();
+}
+function enableEditMode(){
+  /* 只有管理者帳號能進入編輯模式：未登入先跳登入視窗；其他帳號顯示閱讀模式提示，不進入編輯 */
+  if(!isAdminSession()){
+    editMode=false;
+    if(authSession){ setContentStatus('僅管理者可修改，你目前為閱讀模式','error'); setAuthMsg('僅管理者可修改，你目前為閱讀模式','error'); }
+    else openEditAuthModal();
+    return;
+  }
+  editMode=true; document.body.classList.add('editing');
+  document.getElementById('toggleEditBtn').textContent='編輯中…點文字直接改';
+  document.getElementById('finishEditBtn').classList.remove('hidden');
+  document.getElementById('exportEditBtn').classList.remove('hidden');
+  document.getElementById('editHint').innerHTML='<b>編輯模式已開啟：</b>有虛線框的文字點下去就能改；每一列／每一項／每張卡右邊的 <span style="color:var(--warn);font-weight:900">✕</span> 按下去就刪除。表格每一列都能刪，公差、異常對策都一樣，還能用下方「＋新增」加列／加項。改完點「完成編輯」，要留底就點「下載編輯後文字備份」，想全部還原按「↩ 恢復預設內容」。'
+    +'<b>你已以管理者帳號登入：修改與刪除會自動保存到雲端</b>（看下方保存狀態），所有人打開都看得到管理者保存的內容。'
+    +'第 7 區調機記錄與第 8 區問題重點記錄欄都是雲端共用一份、不用登入任何人都可以編輯，不受影響。計算機輸入框本來就能改，不受影響。';
+  if(!contentDirty) setContentStatus('☁️ 你是管理者：內容修改與刪除會自動保存到雲端，所有人打開都看得到。','ok');
+  /* 可編輯文字 */
+  document.querySelectorAll(EDITABLE_SEL).forEach(function(el){
+    if(el.closest('#editBar')||el.closest('#editAuthModal')) return;
+    if(el.id==='cloudStatus' || el.id==='probCloudStatus' || el.classList.contains('cloud-mirror') || el.closest('#recordList') || el.closest('#probRecordList') || el.closest('#authPanel') || el.closest('#problem')) return;
+    if(el.querySelector && el.querySelector('input,select,textarea,button.del-x')) {
+      /* td/li 內若只有文字才編輯，含表單的跳過文字編輯但仍可刪列 */
+      if(el.tagName==='TD' || el.tagName==='TH'){ el.setAttribute('contenteditable','true'); }
+      return;
+    }
+    el.setAttribute('contenteditable','true'); el.setAttribute('spellcheck','false');
+  });
+  /* 可刪除：清單項目 */
+  document.querySelectorAll('ul.tight li, .card li').forEach(function(li){ var b=addDelBtn(li,'del-x','刪除這一條'); if(b) li.appendChild(b); });
+  /* 可刪除：表格列（有 td 的列） */
+  document.querySelectorAll('table tr').forEach(function(tr){
+    if(tr.closest('#setup')||tr.closest('#problem')) return;
+    if(!tr.querySelector('td')) return;
+    if(tr.querySelector('.row-del-cell')) return;
+    var td=document.createElement('td'); td.className='row-del-cell';
+    var b=document.createElement('button'); b.type='button'; b.className='del-x'; b.textContent='✕'; b.title='刪除這一列'; b.setAttribute('aria-label','刪除這一列');
+    b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); deleteContentElement(tr); });
+    td.appendChild(b); tr.appendChild(td);
+  });
+  /* 表頭補一格對齊 */
+  document.querySelectorAll('table').forEach(function(tbl){
+    if(tbl.closest('#setup')||tbl.closest('#problem')) return;
+    var head=tbl.querySelector('tr'); if(head && head.querySelector('th') && !head.querySelector('.row-del-cell')){ var th=document.createElement('th'); th.className='row-del-cell'; th.textContent='刪'; head.appendChild(th); }
+  });
+  /* 可刪除：整張卡、details、KPI、warnbox */
+  document.querySelectorAll('.card, details, .kpi > div').forEach(function(card){
+    if(card.closest('#setup')||card.closest('#problem')) return;
+    var b=addDelBtn(card,'del-x del-card','刪除這一整塊'); if(b) card.appendChild(b);
+  });
+  document.querySelectorAll('.warnbox, .station-row').forEach(function(box){ if(box.closest('#problem')) return; var b=addDelBtn(box,'del-x del-card','刪除這一塊'); if(b) box.appendChild(b); });
+  /* 每張表 / 每份清單各自的「新增」按鈕（DIN 表 A、A-2、B、C、D 全部都有） */
+  document.querySelectorAll('table').forEach(function(tbl){
+    if(tbl.closest('#setup')||tbl.closest('#problem')) return;
+    var wrap=tbl.closest('.table-wrap')||tbl;
+    if(wrap.nextElementSibling&&wrap.nextElementSibling.classList.contains('edit-actions')) return;
+    var bar=document.createElement('div'); bar.className='edit-actions';
+    var ab=document.createElement('button'); ab.type='button'; ab.className='chip-btn'; ab.textContent='＋ 新增一列（此表）';
+    ab.addEventListener('click',function(){ addTableRow(tbl); });
+    bar.appendChild(ab);
+    wrap.parentNode.insertBefore(bar,wrap.nextSibling);
+  });
+  document.querySelectorAll('ul.tight').forEach(function(ul){
+    if(ul.closest('#setup')||ul.closest('#problem')) return;
+    if(ul.nextElementSibling&&ul.nextElementSibling.classList.contains('edit-actions')) return;
+    var bar=document.createElement('div'); bar.className='edit-actions';
+    var lb=document.createElement('button'); lb.type='button'; lb.className='chip-btn'; lb.textContent='＋ 新增一條清單';
+    lb.addEventListener('click',function(){ var li=document.createElement('li'); li.textContent='（點這裡輸入新內容）'; li.setAttribute('contenteditable','true'); li.setAttribute('data-ck-added','1'); var b=addDelBtn(li,'del-x','刪除這一條'); ul.appendChild(li); if(b) li.appendChild(b); markContentDirty(); li.focus(); });
+    bar.appendChild(lb);
+    ul.parentNode.insertBefore(bar,ul.nextSibling);
+  });
+}
+function disableEditMode(){
+  editMode=false; document.body.classList.remove('editing');
+  syncEditAuthButton();
+  document.getElementById('finishEditBtn').classList.add('hidden');
+  document.getElementById('exportEditBtn').classList.add('hidden');
+  document.getElementById('editHint').innerHTML='點上面按鈕進入編輯模式：所有標題、說明、表格數值、清單項目都能直接點下去改，旁邊的 ✕ 可以刪除那一列／那一項／整張卡。<b>僅管理者可修改：未登入時會先跳出登入視窗，任何人都可以註冊登入閱讀，管理者登入後自動進入編輯模式，其他帳號登入後為閱讀模式</b>；管理者已登入（登入一次保持登入）則直接進入，不用再輸入密碼。管理者的修改與刪除會自動保存到雲端，所有人打開都看得到。調機記錄在第 7 區、問題重點記錄欄在第 8 區，都不用登入、任何人都可以編輯，每筆都有「編輯」和「刪除」。';
+  document.querySelectorAll('[contenteditable="true"]').forEach(function(el){ el.removeAttribute('contenteditable'); });
+  cleanDelBtns(document);
+  document.querySelectorAll('.edit-actions').forEach(function(b){ b.remove(); });
+  if(contentDirty&&isAdminSession()) saveContentNow();
+  else if(contentDirty) setContentStatus('⚠ 尚未保存的修改還保留在這個頁面。請以管理者帳號登入，修改才會保存到雲端。','error');
+}
+document.getElementById('toggleEditBtn').addEventListener('click',function(){
+  if(editMode){ disableEditMode(); return; }
+  /* 未登入：先跳出登入視窗（任何人可註冊登入閱讀）；已登入其他帳號：直接顯示閱讀模式提示；
+     管理者已登入（保持登入）直接進入編輯 */
+  if(!isAdminSession()){
+    if(authSession){ setContentStatus('僅管理者可修改，你目前為閱讀模式','error'); setAuthMsg('僅管理者可修改，你目前為閱讀模式','error'); }
+    else openEditAuthModal();
+    return;
+  }
+  enableEditMode();
+  if(editMode) document.getElementById('editBar').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('finishEditBtn').addEventListener('click',disableEditMode);
+document.getElementById('exportEditBtn').addEventListener('click',function(){
+  var parts=[]; document.querySelectorAll('section').forEach(function(sec){ var h=sec.querySelector('h2'); parts.push('\n===== '+(h?h.textContent.trim():'')+' =====\n'); parts.push(sec.innerText.replace(/✕/g,'').trim()); });
+  var blob=new Blob(['冷鍛工具箱 — 編輯後內容備份\n'+parts.join('\n\n')],{type:'text/plain;charset=utf-8'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='冷鍛工具箱-編輯備份.txt'; a.click(); URL.revokeObjectURL(a.href);
+});
+
+/* init */
+calcWeight(); calcCut(); calcFg(); calcRA(); calcUp(); calcTap(); syncTolDataFromTables(); initAuth();
+</script>
+</body>
+</html>
